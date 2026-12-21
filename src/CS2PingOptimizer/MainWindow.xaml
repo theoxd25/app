@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:CS2PingOptimizer"
         Title="CS2 Network Studio" Width="1440" Height="940" MinWidth="1120" MinHeight="760"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}"
-        Foreground="White" FontFamily="Segoe UI" WindowStyle="None" AllowsTransparency="False">
+        Foreground="White" FontFamily="Segoe UI" WindowStyle="SingleBorderWindow">
   <Window.Resources>
     <Style x:Key="NavButton" TargetType="Button">
       <Setter Property="Foreground" Value="#93A2BC"/><Setter Property="Background" Value="Transparent"/>
@@ -66,7 +66,7 @@
               <TextBlock Text="C" FontSize="25" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="CS2 NETWORK" FontSize="13" FontWeight="Bold" LetterSpacing="1"/>
+              <TextBlock Text="CS2 NETWORK" FontSize="13" FontWeight="Bold" CharacterSpacing="120"/>
               <TextBlock Text="STUDIO  /  BETA" Foreground="#71819E" FontSize="9" Margin="0,2,0,0"/>
             </StackPanel>
           </Grid>
@@ -138,6 +138,7 @@
           <Border x:Name="ServerSection" Style="{StaticResource PanelCard}" Margin="0,18,0,0">
             <StackPanel>
               <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel><TextBlock Text="SERVER LOCATIONS" Style="{StaticResource SectionTitle}"/><TextBlock Text="Steam Datagram Relay · select any region to inspect it" Style="{StaticResource MutedText}" Margin="0,4,0,0"/></StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                   <TextBox x:Name="ServerSearchBox" Width="155" Height="34" FontSize="10" VerticalContentAlignment="Center" TextChanged="ServerSearchBox_TextChanged" ToolTip="Filter locations"/>

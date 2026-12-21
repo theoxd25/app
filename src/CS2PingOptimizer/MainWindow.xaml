@@ -82,6 +82,7 @@
         <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="18" Margin="0,16,0,0">
           <StackPanel>
             <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <StackPanel>
                 <TextBlock Text="SERVER LOCATIONS" FontSize="16" FontWeight="Bold"/>
                 <TextBlock Text="Official Steam Datagram Relay locations · flags · latency" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0"/>
@@ -97,6 +98,7 @@
         <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="18" Margin="0,15,0,0">
           <StackPanel>
             <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <StackPanel>
                 <TextBlock Text="PUBLIC VPN CONFIGS" FontSize="16" FontWeight="Bold"/>
                 <TextBlock Text="Discover protocols from public GitHub repositories" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0"/>

@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 
@@ -170,13 +171,14 @@ public partial class MainWindow : Window
         ProxyButton.IsEnabled = false;
         try
         {
-            ProxyStatus.Text = "Fetching public proxy feeds…";
+            ProxyStatus.Text = "Fetching public proxy feeds and probing protocols…";
+            ProxyResults.Text = "";
             var sources = new[]
             {
                 ("Dahono", "https://router.dahono.com/api/proxy/free?country=TR&protocol=socks5&format=txt&limit=100"),
                 ("ProxyNests", "https://api.proxynests.net/public/proxies?protocol=socks5&limit=50")
             };
-            int total = 0;
+            var endpoints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var source in sources)
             {
                 try
@@ -184,17 +186,35 @@ public partial class MainWindow : Window
                     using var response = await Http.GetAsync(source.Item2);
                     response.EnsureSuccessStatusCode();
                     var body = await response.Content.ReadAsStringAsync();
-                    var candidates = body.Split(new[] { '\r', '\n', ',', '"' }, StringSplitOptions.RemoveEmptyEntries)
-                        .Select(x => x.Trim())
-                        .Where(x => x.Count(c => c == ':') == 1 && x.Contains('.') && x.Length < 80)
-                        .Distinct().Take(100).ToArray();
-                    total += candidates.Length;
-                    Log($"{source.Item1}: retrieved {candidates.Length} endpoint-like entries (unverified).");
+                    foreach (Match match in Regex.Matches(body, @"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}:\d{1,5}(?!\d)"))
+                        endpoints.Add(match.Value);
+                    Log($"{source.Item1}: feed returned {endpoints.Count} cumulative endpoint candidates.");
                 }
                 catch (Exception ex) { Log($"{source.Item1}: feed unavailable ({ex.GetType().Name})."); }
             }
-            ProxyStatus.Text = $"{total} candidate entries discovered · not validated";
-            Log("Safety: public proxies are discovery-only. No connection was made and no CS2 traffic was routed. SOCKS5 does not imply UDP ASSOCIATE support.");
+
+            var candidates = endpoints.Take(12).ToArray();
+            if (candidates.Length == 0)
+            {
+                ProxyStatus.Text = "No IPv4:port endpoints found in the feeds.";
+                return;
+            }
+
+            var results = new List<ProxyProbeResult>();
+            foreach (var endpoint in candidates)
+            {
+                var result = await ProxyProtocolTester.TestAsync(endpoint);
+                results.Add(result);
+                Log($"{endpoint}: {result.Detail}");
+                ProxyResults.Text = string.Join(Environment.NewLine, results.Select(x =>
+                    $"{x.Endpoint,-22} TCP:{(x.TcpReachable ? "OK" : "--")}  SOCKS5:{(x.Socks5NoAuth ? "OK" : "--")}  UDP ASSOC:{(x.UdpAssociate ? "OK" : "--")}  HTTP CONNECT:{(x.HttpConnect ? "OK" : "--")}"));
+            }
+
+            var udpCount = results.Count(x => x.UdpAssociate);
+            var socksCount = results.Count(x => x.Socks5NoAuth);
+            var httpCount = results.Count(x => x.HttpConnect);
+            ProxyStatus.Text = $"Checked {results.Count} endpoints · SOCKS5 {socksCount} · UDP ASSOCIATE {udpCount} · HTTP CONNECT {httpCount}";
+            Log("Probes test protocol handshakes only. UDP relay data transfer and CS2 compatibility are not established; no game traffic was routed.");
         }
         finally { ProxyButton.IsEnabled = true; }
     }

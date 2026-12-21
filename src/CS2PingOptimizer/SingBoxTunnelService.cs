@@ -158,7 +158,7 @@ public sealed class SingBoxTunnelService : IDisposable
             ["log"] = new JsonObject { ["level"] = "info", ["timestamp"] = true },
             ["dns"] = new JsonObject
             {
-                ["servers"] = new JsonArray(new JsonObject { ["tag"] = "dns-remote", ["address"] = "tls://1.1.1.1" }),
+                ["servers"] = new JsonArray(new JsonObject { ["type"] = "tls", ["tag"] = "dns-remote", ["server"] = "1.1.1.1", ["server_port"] = 853 }),
                 ["final"] = "dns-remote",
                 ["strategy"] = "prefer_ipv4"
             },

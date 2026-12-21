@@ -183,7 +183,7 @@ public partial class MainWindow : Window
             ProxyStatus.Text = "Reading public GitHub feeds and checking endpoints…";
             ProxyResults.Text = "Scanning ConfigCollector, V2RAYCONFIGSPOOL and free-nodes/fanqiang…";
             var results = await GitHubConfigDiscoveryService.DiscoverAndProbeAsync();
-            var importable = results.Where(x => x.TcpReachable && !string.IsNullOrWhiteSpace(x.ShareUri) && x.Protocol != "WireGuard").ToArray();
+            var importable = results.Where(x => !string.IsNullOrWhiteSpace(x.ShareUri) && x.Protocol != "WireGuard" && (x.TcpReachable || x.Protocol is "Hysteria2" or "TUIC")).ToArray();
             NodeSelector.ItemsSource = importable.Select(x => new NodeChoice(x)).ToArray();
             NodeSelector.IsEnabled = importable.Length > 0;
             NodeSelector.SelectedIndex = importable.Length > 0 ? 0 : -1;

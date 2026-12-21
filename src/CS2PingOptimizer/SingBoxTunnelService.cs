@@ -40,7 +40,11 @@ public sealed class SingBoxTunnelService : IDisposable
 
         var check = await RunCheckAsync(exe, _configPath, cancellationToken);
         if (check.ExitCode != 0)
+        {
+            File.Delete(_configPath);
+            _configPath = null;
             throw new InvalidOperationException("sing-box rejected this node configuration: " + Trim(check.Output));
+        }
 
         var start = new ProcessStartInfo(exe)
         {
@@ -60,6 +64,9 @@ public sealed class SingBoxTunnelService : IDisposable
         if (!_process.Start()) throw new InvalidOperationException("Could not start sing-box.");
         _process.BeginOutputReadLine();
         _process.BeginErrorReadLine();
+        // Remove the on-disk config after the core loads it; it contains node credentials.
+        File.Delete(_configPath);
+        _configPath = null;
 
         await Task.Delay(1800, cancellationToken);
         if (_process.HasExited)

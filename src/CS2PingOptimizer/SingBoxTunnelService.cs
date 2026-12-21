@@ -19,6 +19,8 @@ public sealed class SingBoxTunnelService : IDisposable
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CS2PingOptimizer", "engine", Version);
     private Process? _process;
     private string? _configPath;
+    private readonly StringBuilder _runtimeOutput = new();
+    private readonly object _outputLock = new();
 
     public bool IsRunning => _process is { HasExited: false };
     public event Action<string>? Output;
@@ -57,9 +59,10 @@ public sealed class SingBoxTunnelService : IDisposable
         start.ArgumentList.Add("run");
         start.ArgumentList.Add("-c");
         start.ArgumentList.Add(_configPath);
+        _runtimeOutput.Clear();
         _process = new Process { StartInfo = start, EnableRaisingEvents = true };
-        _process.OutputDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) Output?.Invoke(e.Data); };
-        _process.ErrorDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) Output?.Invoke(e.Data); };
+        _process.OutputDataReceived += (_, e) => CaptureRuntimeLine(e.Data);
+        _process.ErrorDataReceived += (_, e) => CaptureRuntimeLine(e.Data);
         _process.Exited += (_, _) => Output?.Invoke($"sing-box exited with code {_process?.ExitCode}.");
         if (!_process.Start()) throw new InvalidOperationException("Could not start sing-box.");
         _process.BeginOutputReadLine();
@@ -72,9 +75,12 @@ public sealed class SingBoxTunnelService : IDisposable
         if (_process.HasExited)
         {
             var exitCode = _process.ExitCode;
+            await Task.Delay(250, cancellationToken);
+            string details;
+            lock (_outputLock) details = _runtimeOutput.ToString();
             _process.Dispose();
             _process = null;
-            throw new InvalidOperationException($"The tunnel stopped during startup (exit code {exitCode}). Check the activity log.");
+            throw new InvalidOperationException($"The tunnel stopped during startup (exit code {exitCode}). sing-box output: {Trim(details)}");
         }
         try
         {
@@ -170,9 +176,9 @@ public sealed class SingBoxTunnelService : IDisposable
                 ["address"] = new JsonArray("172.19.0.1/30", "fdfe:dcba:9876::1/126"),
                 ["mtu"] = 1400,
                 ["auto_route"] = true,
-                ["strict_route"] = true,
+                ["strict_route"] = false,
                 ["stack"] = "system",
-                ["dns_mode"] = "hijack"
+                ["dns_mode"] = "native"
             }),
             ["outbounds"] = new JsonArray(outbound, new JsonObject { ["type"] = "direct", ["tag"] = "direct" }),
             ["route"] = new JsonObject
@@ -379,6 +385,18 @@ public sealed class SingBoxTunnelService : IDisposable
         element.TryGetProperty(name, out var value) ? value.ToString() : null;
     private static int ReadInt(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && int.TryParse(value.ToString(), out var result) ? result : 0;
+    private void CaptureRuntimeLine(string? line)
+    {
+        if (string.IsNullOrWhiteSpace(line)) return;
+        lock (_outputLock)
+        {
+            _runtimeOutput.AppendLine(line);
+            if (_runtimeOutput.Length > 12000)
+                _runtimeOutput.Remove(0, _runtimeOutput.Length - 12000);
+        }
+        Output?.Invoke(line);
+    }
+
     private static string Trim(string value) => value.Length > 1800 ? value[..1800] : value;
 
     private static async Task<(int ExitCode, string Output)> RunCheckAsync(string exe, string config, CancellationToken cancellationToken)

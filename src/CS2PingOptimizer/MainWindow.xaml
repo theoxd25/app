@@ -106,7 +106,7 @@
               <Button x:Name="ProxyButton" Grid.Column="1" Content="Find &amp; test configs" Click="ProxyScan_Click" VerticalAlignment="Center"/>
             </Grid>
             <TextBlock x:Name="ProxyStatus" Text="Ready · select a node to connect. Public endpoints are untrusted." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,8"/>
-            <ComboBox x:Name="NodeSelector" Height="34" Margin="0,0,0,10" Background="#0D1527" Foreground="#172238" IsEnabled="False" ToolTip="Choose a TCP-reachable share-link node"/>
+            <ComboBox x:Name="NodeSelector" Height="34" Margin="0,0,0,10" Background="#0D1527" Foreground="White" IsEnabled="False" ToolTip="Choose a TCP-reachable share-link node"/>
             <TextBox x:Name="ProxyResults" IsReadOnly="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="155" Background="#0D1527" BorderThickness="0" Foreground="#C6D2E8" FontFamily="Consolas" FontSize="10" Padding="10"/>
             <TextBlock Text="Connect adapter supports VLESS (TLS/Reality, WS/gRPC), VMess (TLS/WS/gRPC), Trojan, Shadowsocks without plugins, Hysteria2 and TUIC. WireGuard profiles are detected but not yet importable from the current public-feed scanner. TCP reachability is only a basic endpoint check; it does not validate credentials, UDP forwarding or gaming performance. Never trust unknown free nodes with sensitive traffic." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"/>
           </StackPanel>

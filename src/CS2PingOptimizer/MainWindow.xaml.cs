@@ -244,32 +244,197 @@ public partial class MainWindow : Window
                 await _tunnelService.StopAsync();
                 ConnectionStatus.Text = "Not connected";
                 ConnectButton.Content = "CONNECT";
+                TopStatus.Text = "ENGINE READY";
                 Log("VPN tunnel disconnected.");
                 return;
             }
-            if (NodeSelector.SelectedItem is not NodeChoice selected)
+
+            var consent = MessageBox.Show(
+                "Connect through a randomly sourced public community node?\n\nWhile connected, this version routes system-wide traffic through that operator. The operator may observe connection metadata. Only continue if you accept this risk.",
+                "Public node safety", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (consent != MessageBoxResult.Yes)
             {
-                Log("Scan public configs and select a supported node first.");
+                Log("Connection cancelled: public-node risk was not accepted.");
                 return;
             }
-            ConnectionStatus.Text = "Starting secure TUN…";
-            ConnectButton.Content = "STARTING…";
-            Log($"Starting {selected.Candidate.Protocol} node {selected.Candidate.Host}:{selected.Candidate.Port}. The node operator can observe traffic metadata.");
-            await _tunnelService.StartAsync(selected.Candidate.ShareUri);
-            ConnectionStatus.Text = $"Connected · {selected.Candidate.Protocol}";
-            ConnectButton.Content = "DISCONNECT";
-            Log("TUN process started and external HTTPS connectivity check passed. CS2 UDP gameplay still needs an in-match test.");
+
+            ConnectionStatus.Text = "Finding the best available route…";
+            ConnectButton.Content = "SCANNING…";
+            TopStatus.Text = "DISCOVERING NODES";
+            ProxyStatus.Text = "Downloading fresh public configs and testing endpoints…";
+            ProxyResults.Text = "Automatic discovery in progress. Unsupported and unreachable nodes will be skipped.";
+            Log("Connect requested: automatically discovering and ranking public nodes.");
+
+            var discovered = await GitHubConfigDiscoveryService.DiscoverAndProbeAsync();
+            var candidates = discovered
+                .Where(x => !string.IsNullOrWhiteSpace(x.ShareUri) && x.Protocol != "WireGuard")
+                .ToArray();
+            if (candidates.Length == 0)
+                throw new InvalidOperationException("No supported public configurations were found. Try again later.");
+
+            ProxyStatus.Text = $"{candidates.Length} supported configs found · measuring endpoint latency…";
+            var ranked = await Task.WhenAll(candidates.Select(async candidate =>
+                (Candidate: candidate, Latency: await MeasureNodeTcpLatencyAsync(candidate))));
+            var ordered = ranked.OrderBy(x => x.Latency ?? double.MaxValue)
+                .ThenByDescending(x => x.Candidate.TcpReachable).Take(20).ToArray();
+
+            NodeSelector.ItemsSource = ordered.Select(x => new NodeChoice(x.Candidate)).ToArray();
+            NodeSelector.IsEnabled = true;
+            var failures = new List<string>();
+            var connected = false;
+
+            foreach (var item in ordered)
+            {
+                var candidate = item.Candidate;
+                var latencyText = item.Latency.HasValue ? $"{item.Latency.Value:0} ms TCP handshake" : "latency unknown";
+                ProxyStatus.Text = $"Trying {candidate.Protocol} · {candidate.Label} · {latencyText}";
+                ConnectionStatus.Text = $"Testing {candidate.Label}…";
+                ConnectButton.Content = "CONNECTING…";
+                Log($"Trying {candidate.Protocol} {candidate.Host}:{candidate.Port} ({latencyText}). TCP timing is only a preliminary ranking.");
+                try
+                {
+                    await _tunnelService.StartAsync(candidate.ShareUri);
+                    NodeSelector.SelectedItem = NodeSelector.Items.OfType<NodeChoice>()
+                        .FirstOrDefault(x => ReferenceEquals(x.Candidate, candidate));
+                    ConnectionStatus.Text = $"Connected · {candidate.Protocol}";
+                    ConnectButton.Content = "DISCONNECT";
+                    TopStatus.Text = "TUNNEL ACTIVE";
+                    ProxyStatus.Text = $"Connected through {candidate.Label} · HTTPS egress verified";
+                    ProxyResults.Text = $"Selected: {candidate.Protocol} · {candidate.Host}:{candidate.Port}\nPreliminary endpoint timing: {latencyText}\nProtocol tunnel and HTTPS egress checks passed. UDP match performance still requires an in-game test.";
+                    Log($"Connected through {candidate.Protocol} {candidate.Host}:{candidate.Port}. HTTPS egress verified.");
+                    connected = true;
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    failures.Add($"{candidate.Host}:{candidate.Port} — {ex.Message}");
+                    Log($"Node failed validation; trying the next candidate. {candidate.Host}:{candidate.Port}: {ex.Message}");
+                }
+            }
+
+            if (!connected)
+                throw new InvalidOperationException("No discovered node passed sing-box startup and tunneled HTTPS validation. " +
+                    string.Join(" | ", failures.Take(3)));
+
+            await EnsureCs2RunningAsync();
+            await RunPostConnectRelayTestAsync();
+            Log("Automatic connect flow completed. Confirm the actual CS2 match ping and packet loss in-game.");
         }
         catch (Exception ex)
         {
-            ConnectionStatus.Text = "Connection failed";
-            ConnectButton.Content = "CONNECT";
-            Log($"Tunnel connection failed: {ex.Message}");
-            MessageBox.Show(ex.Message, "CS2 VPN connection", MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (_tunnelService.IsRunning)
+            {
+                ConnectionStatus.Text = "Tunnel active · game launch pending";
+                ConnectButton.Content = "DISCONNECT";
+                TopStatus.Text = "TUNNEL ACTIVE";
+            }
+            else
+            {
+                ConnectionStatus.Text = "Connection failed";
+                ConnectButton.Content = "CONNECT";
+                TopStatus.Text = "ENGINE READY";
+            }
+            Log($"Automatic connection flow: {ex.Message}");
+            MessageBox.Show(ex.Message, "CS2 Network Optimizer", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
-            ConnectButton.IsEnabled = _tunnelService.IsRunning || NodeSelector.Items.Count > 0;
+            ConnectButton.IsEnabled = true;
+        }
+    }
+
+    private static async Task<double?> MeasureNodeTcpLatencyAsync(PublicNodeCandidate candidate)
+    {
+        if (!candidate.TcpReachable) return null;
+        try
+        {
+            using var client = new TcpClient();
+            var watch = Stopwatch.StartNew();
+            await client.ConnectAsync(candidate.Host, candidate.Port).WaitAsync(TimeSpan.FromSeconds(3));
+            watch.Stop();
+            return watch.Elapsed.TotalMilliseconds;
+        }
+        catch { return null; }
+    }
+
+    private async Task EnsureCs2RunningAsync()
+    {
+        var existing = Process.GetProcessesByName("cs2");
+        try
+        {
+            if (existing.Length > 0)
+            {
+                GameStatus.Text = "Running";
+                ProcessInfo.Text = "cs2.exe detected";
+                Log("CS2 is already running.");
+                return;
+            }
+        }
+        finally { foreach (var process in existing) process.Dispose(); }
+
+        ConnectionStatus.Text = "Launching Counter-Strike 2…";
+        ProcessInfo.Text = "Opening CS2 through Steam";
+        Log("cs2.exe was not found. Requesting Steam to launch AppID 730.");
+        try
+        {
+            Process.Start(new ProcessStartInfo("steam://run/730") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("Could not ask Steam to launch CS2. Open Steam and try again. " + ex.Message, ex);
+        }
+
+        for (var attempt = 0; attempt < 90; attempt++)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(2));
+            var processes = Process.GetProcessesByName("cs2");
+            var running = processes.Length > 0;
+            foreach (var process in processes) process.Dispose();
+            if (running)
+            {
+                GameStatus.Text = "Running";
+                ProcessInfo.Text = "cs2.exe launched successfully";
+                Log("CS2 process detected after Steam launch.");
+                return;
+            }
+        }
+        throw new TimeoutException("Steam was asked to launch CS2, but cs2.exe did not appear within 3 minutes. Check Steam, game updates and launch dialogs.");
+    }
+
+    private async Task RunPostConnectRelayTestAsync()
+    {
+        ServerPingStatus.Text = "Testing Steam relay latency through the active tunnel…";
+        try
+        {
+            var results = await ServerRelayService.FetchAndMeasureAsync();
+            var responding = results.Where(x => x.AverageMs.HasValue).ToArray();
+            _relayItems = results.Select(item => new RelayDisplayItem
+            {
+                Source = item,
+                CountryCode = CountryCodeForPop(item.PopId)
+            }).ToList();
+            ApplyServerFilter();
+            if (ServerList.Items.Count > 0) ServerList.SelectedIndex = 0;
+
+            if (responding.Length > 0)
+            {
+                var best = responding.OrderBy(x => x.AverageMs).First();
+                AfterPingValue.Text = $"{best.AverageMs:0.0} ms best POP";
+                PingDeltaValue.Text = _relayBaselineAverage.HasValue
+                    ? $"{best.AverageMs!.Value - _relayBaselineAverage.Value:+0.0;-0.0;0.0} ms"
+                    : "Baseline pending";
+                ServerPingStatus.Text = $"{responding.Length}/{results.Count} Steam relays replied through the current system route.";
+            }
+            else
+            {
+                ServerPingStatus.Text = "No ICMP replies through the tunnel. Some relays/proxy protocols block ICMP; verify ping in a live match.";
+            }
+            Log("Post-connect Steam relay scan completed. These ICMP readings are estimates, not the actual CS2 match ping.");
+        }
+        catch (Exception ex)
+        {
+            ServerPingStatus.Text = $"Post-connect test unavailable: {ex.Message}";
+            Log($"Post-connect relay scan failed: {ex.Message}");
         }
     }
 

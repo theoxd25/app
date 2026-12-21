@@ -55,13 +55,13 @@
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="CONNECTION STATUS" Foreground="#AAB7D3" FontSize="10" FontWeight="Bold"/>
               <TextBlock x:Name="ConnectionStatus" Text="Not connected" FontSize="25" FontWeight="Bold" Margin="0,7,0,4"/>
-              <TextBlock Text="Choose a tested node below. The connection engine is not bundled in this build yet." Foreground="#AAB7D3" FontSize="11" TextWrapping="Wrap" MaxWidth="470"/>
+              <TextBlock Text="Select a reachable node below. First connection downloads and verifies the official tunnel engine." Foreground="#AAB7D3" FontSize="11" TextWrapping="Wrap" MaxWidth="470"/>
               <TextBlock x:Name="GameStatus" Text="CS2 not detected" Foreground="{StaticResource Green}" FontSize="11" FontWeight="SemiBold" Margin="0,13,0,0"/>
               <TextBlock x:Name="ProcessInfo" Text="Waiting for cs2.exe" Foreground="#AAB7D3" FontSize="10" Margin="0,3,0,0"/>
             </StackPanel>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-              <Button x:Name="ConnectButton" Content="CONNECT" Width="160" Height="58" FontSize="15" IsEnabled="False" Background="#3B4968"/>
-              <TextBlock Text="Tunnel engine pending" Foreground="#AAB7D3" FontSize="10" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+              <Button x:Name="ConnectButton" Content="CONNECT" Width="160" Height="58" FontSize="15" IsEnabled="False" Click="ConnectButton_Click" Background="#3B4968"/>
+              <TextBlock Text="TUN mode · administrator required" Foreground="#AAB7D3" FontSize="10" HorizontalAlignment="Center" Margin="0,8,0,0"/>
             </StackPanel>
           </Grid>
         </Border>
@@ -105,9 +105,10 @@
               </StackPanel>
               <Button x:Name="ProxyButton" Grid.Column="1" Content="Find &amp; test configs" Click="ProxyScan_Click" VerticalAlignment="Center"/>
             </Grid>
-            <TextBlock x:Name="ProxyStatus" Text="Ready · no connection will be made automatically" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,8"/>
+            <TextBlock x:Name="ProxyStatus" Text="Ready · select a node to connect. Public endpoints are untrusted." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,8"/>
+            <ComboBox x:Name="NodeSelector" Height="34" Margin="0,0,0,10" Background="#0D1527" Foreground="#172238" IsEnabled="False" ToolTip="Choose a TCP-reachable share-link node"/>
             <TextBox x:Name="ProxyResults" IsReadOnly="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="155" Background="#0D1527" BorderThickness="0" Foreground="#C6D2E8" FontFamily="Consolas" FontSize="10" Padding="10"/>
-            <TextBlock Text="Detected formats: WireGuard, VLESS, VMess, Trojan, Shadowsocks, Hysteria2 and TUIC. TCP reachability is only a basic endpoint check; it does not validate credentials, UDP forwarding or gaming performance. Never trust unknown free nodes with sensitive traffic." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"/>
+            <TextBlock Text="Connect adapter supports VLESS (TLS/Reality, WS/gRPC), VMess (TLS/WS/gRPC), Trojan, Shadowsocks without plugins, Hysteria2 and TUIC. WireGuard profiles are detected but not yet importable from the current public-feed scanner. TCP reachability is only a basic endpoint check; it does not validate credentials, UDP forwarding or gaming performance. Never trust unknown free nodes with sensitive traffic." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"/>
           </StackPanel>
         </Border>
 

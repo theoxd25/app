@@ -55,7 +55,7 @@
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="CONNECTION STATUS" Foreground="#AAB7D3" FontSize="10" FontWeight="Bold"/>
               <TextBlock x:Name="ConnectionStatus" Text="Not connected" FontSize="25" FontWeight="Bold" Margin="0,7,0,4"/>
-              <TextBlock Text="Select a reachable node below. First connection downloads and verifies the official tunnel engine." Foreground="#AAB7D3" FontSize="11" TextWrapping="Wrap" MaxWidth="470"/>
+              <TextBlock Text="System-wide TUN: other Windows apps may also use this node. First connect downloads and verifies the official engine." Foreground="#AAB7D3" FontSize="11" TextWrapping="Wrap" MaxWidth="470"/>
               <TextBlock x:Name="GameStatus" Text="CS2 not detected" Foreground="{StaticResource Green}" FontSize="11" FontWeight="SemiBold" Margin="0,13,0,0"/>
               <TextBlock x:Name="ProcessInfo" Text="Waiting for cs2.exe" Foreground="#AAB7D3" FontSize="10" Margin="0,3,0,0"/>
             </StackPanel>

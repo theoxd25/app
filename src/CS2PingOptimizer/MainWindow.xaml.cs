@@ -273,6 +273,7 @@ public partial class MainWindow : Window
                 throw new InvalidOperationException("No supported public configurations were found. Try again later.");
 
             ProxyStatus.Text = $"{candidates.Length} supported configs found · measuring endpoint latency…";
+            await RunBaselineRelayTestAsync();
             var ranked = await Task.WhenAll(candidates.Select(async candidate =>
                 (Candidate: candidate, Latency: await MeasureNodeTcpLatencyAsync(candidate))));
             var ordered = ranked.OrderBy(x => x.Latency ?? double.MaxValue)
@@ -401,6 +402,35 @@ public partial class MainWindow : Window
         throw new TimeoutException("Steam was asked to launch CS2, but cs2.exe did not appear within 3 minutes. Check Steam, game updates and launch dialogs.");
     }
 
+    private async Task RunBaselineRelayTestAsync()
+    {
+        ServerPingStatus.Text = "Measuring your current route before connecting…";
+        try
+        {
+            var results = await ServerRelayService.FetchAndMeasureAsync();
+            var responding = results.Where(x => x.AverageMs.HasValue).ToArray();
+            if (responding.Length == 0)
+            {
+                ServerPingStatus.Text = "Baseline unavailable: Steam relays did not reply to ICMP.";
+                Log("Pre-connect relay baseline unavailable; continuing automatic connection.");
+                return;
+            }
+
+            _relayBaselineAverage = responding.Average(x => x.AverageMs!.Value);
+            BeforePingValue.Text = $"{_relayBaselineAverage.Value:0.0} ms avg";
+            AfterPingValue.Text = "—";
+            PingDeltaValue.Text = "Baseline saved";
+            _relayBaseline.Clear();
+            foreach (var item in responding) _relayBaseline[item.PopId] = item.AverageMs!.Value;
+            Log($"Pre-connect Steam relay baseline: {_relayBaselineAverage.Value:0.0} ms average across {responding.Length} POPs.");
+        }
+        catch (Exception ex)
+        {
+            ServerPingStatus.Text = "Baseline scan unavailable; continuing with node discovery.";
+            Log($"Pre-connect relay baseline failed: {ex.Message}");
+        }
+    }
+
     private async Task RunPostConnectRelayTestAsync()
     {
         ServerPingStatus.Text = "Testing Steam relay latency through the active tunnel…";
@@ -418,10 +448,10 @@ public partial class MainWindow : Window
 
             if (responding.Length > 0)
             {
-                var best = responding.OrderBy(x => x.AverageMs).First();
-                AfterPingValue.Text = $"{best.AverageMs:0.0} ms best POP";
+                var average = responding.Average(x => x.AverageMs!.Value);
+                AfterPingValue.Text = $"{average:0.0} ms avg";
                 PingDeltaValue.Text = _relayBaselineAverage.HasValue
-                    ? $"{best.AverageMs!.Value - _relayBaselineAverage.Value:+0.0;-0.0;0.0} ms"
+                    ? $"{average - _relayBaselineAverage.Value:+0.0;-0.0;0.0} ms"
                     : "Baseline pending";
                 ServerPingStatus.Text = $"{responding.Length}/{results.Count} Steam relays replied through the current system route.";
             }

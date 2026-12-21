@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace CS2PingOptimizer;
 
-public sealed record PublicNodeCandidate(string Protocol, string Host, int Port, string Source, bool TcpReachable, string Label);
+public sealed record PublicNodeCandidate(string Protocol, string Host, int Port, string Source, bool TcpReachable, string Label, string ShareUri);
 
 public static class GitHubConfigDiscoveryService
 {
@@ -22,7 +22,7 @@ public static class GitHubConfigDiscoveryService
 
     public static async Task<IReadOnlyList<PublicNodeCandidate>> DiscoverAndProbeAsync(CancellationToken cancellationToken = default)
     {
-        var candidates = new Dictionary<string, (string Protocol, string Host, int Port, string Source, string Label)>(StringComparer.OrdinalIgnoreCase);
+        var candidates = new Dictionary<string, (string Protocol, string Host, int Port, string Source, string Label, string ShareUri)>(StringComparer.OrdinalIgnoreCase);
         foreach (var source in Sources)
         {
             try
@@ -36,7 +36,7 @@ public static class GitHubConfigDiscoveryService
                 {
                     var raw = match.Value.TrimEnd(',', ';', ')', ']', '}');
                     if (!TryParseShareUri(raw, out var protocol, out var host, out var port, out var label)) continue;
-                    candidates.TryAdd($"{protocol}|{host}|{port}", (protocol, host, port, source.Name, label));
+                    candidates.TryAdd($"{protocol}|{host}|{port}", (protocol, host, port, source.Name, label, raw));
                 }
 
                 if (body.Contains("[Interface]", StringComparison.OrdinalIgnoreCase) &&
@@ -46,7 +46,7 @@ public static class GitHubConfigDiscoveryService
                     {
                         if (!int.TryParse(match.Groups["port"].Value, out var port) || port is < 1 or > 65535) continue;
                         var host = match.Groups["host"].Value;
-                        candidates.TryAdd($"WireGuard|{host}|{port}", ("WireGuard", host, port, source.Name, "WireGuard profile"));
+                        candidates.TryAdd($"WireGuard|{host}|{port}", ("WireGuard", host, port, source.Name, "WireGuard profile", ""));
                     }
                 }
             }
@@ -63,9 +63,9 @@ public static class GitHubConfigDiscoveryService
                 using var tcp = new TcpClient();
                 await tcp.ConnectAsync(item.Host, item.Port, cancellationToken).AsTask()
                     .WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
-                return new PublicNodeCandidate(item.Protocol, item.Host, item.Port, item.Source, true, item.Label);
+                return new PublicNodeCandidate(item.Protocol, item.Host, item.Port, item.Source, true, item.Label, item.ShareUri);
             }
-            catch { return new PublicNodeCandidate(item.Protocol, item.Host, item.Port, item.Source, false, item.Label); }
+            catch { return new PublicNodeCandidate(item.Protocol, item.Host, item.Port, item.Source, false, item.Label, item.ShareUri); }
             finally { gate.Release(); }
         });
         return await Task.WhenAll(tasks);

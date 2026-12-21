@@ -15,13 +15,21 @@ A portable Windows x64 dashboard for CS2 network diagnostics and public VPN-conf
 - Advanced ICMP target test, traceroute and DNS-over-HTTPS benchmark.
 - Self-contained Windows x64 publish; no separate .NET runtime install required.
 
-## Important: connection engine is not active yet
+## Real tunnel engine
 
-This build is **not a functioning VPN tunnel**. The Connect button is intentionally disabled. The GitHub scanner only reads public share links, extracts protocol/host/port metadata and checks whether a TCP connection can be opened. It does not authenticate to a node, validate end-to-end UDP forwarding, establish a tunnel, or route CS2 traffic.
+The Windows client now integrates the official **sing-box 1.14.10** engine in TUN mode.
 
-Public free configs are untrusted and may be malicious, expired, overloaded or operated by unknown parties. Do not send personal, account or payment traffic through them. No config credentials are printed in the results or automatically connected.
+- On first connection, it downloads the official Windows x64 release archive directly from SagerNet and verifies its SHA-256 digest before extracting it under `%LOCALAPPDATA%\\CS2PingOptimizer\\engine`.
+- Creates a Windows TUN interface named `CS2 Ping Optimizer`, configures automatic routes and strict DNS handling, and runs sing-box as a child process.
+- Validates generated configuration with `sing-box check` before starting the tunnel.
+- The app only enables a discovered share link when its TCP endpoint is reachable; it then tests HTTPS connectivity through the TUN before showing the connection as active.
+- Connect/disconnect stops and supervises the sing-box process. The app requests Windows administrator elevation because system TUN routing requires it.
+- Import adapter currently supports VLESS (TLS/Reality, WebSocket and gRPC), VMess (TLS, WebSocket and gRPC), Trojan, Shadowsocks without plugins, Hysteria2 and TUIC.
+- WireGuard profile endpoints may be discovered in feeds but are not yet selectable for connection. HTTP/SOCKS-only proxies are not treated as game VPNs.
 
-A future real tunnel implementation requires a maintained engine (for example sing-box), a verified Windows TUN/Wintun setup, explicit user consent, safe config validation, and process-scoped routing for both CS2 and the app's own measurement traffic. Windows may require administrator permission to create a TUN adapter. This project does not silently change the default route, DNS, firewall or adapters.
+**Important limitations:** this is a real system-wide TUN tunnel, not process-only CS2 routing. While connected, other Windows traffic may also pass through the selected node. There is no guaranteed kill switch if the core crashes, and this version does not yet prove that a specific CS2 match's UDP packets use the node. Confirm UDP gameplay in a real match before relying on it. Public free nodes are operated by unknown parties; they can inspect traffic metadata and may log traffic. Avoid accounts, payments and sensitive activity over them. A reachable TCP port is not proof that protocol authentication, UDP forwarding or good latency works.
+
+The engine version and archive hash are pinned in source. The engine binary is downloaded from the official SagerNet GitHub release at runtime rather than committed to this repository. See [sing-box releases](https://github.com/SagerNet/sing-box/releases/tag/v1.14.10) and [sing-box TUN documentation](https://sing-box.sagernet.org/en/docs/configuration/inbound/tun/).
 
 ## Interpreting ping
 

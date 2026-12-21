@@ -68,7 +68,18 @@ public sealed class SingBoxTunnelService : IDisposable
             _process = null;
             throw new InvalidOperationException($"The tunnel stopped during startup (exit code {exitCode}). Check the activity log.");
         }
-        Output?.Invoke("sing-box TUN process is running. Verify external connectivity and UDP game traffic before relying on it.");
+        try
+        {
+            using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+            var publicIp = (await probe.GetStringAsync("https://api.ipify.org", cancellationToken)).Trim();
+            if (string.IsNullOrWhiteSpace(publicIp)) throw new InvalidOperationException("The external IP check returned an empty response.");
+            Output?.Invoke($"TUN HTTPS connectivity verified. Observed egress IP: {publicIp}");
+        }
+        catch (Exception ex)
+        {
+            await StopAsync();
+            throw new InvalidOperationException("sing-box started, but the tunneled HTTPS connectivity check failed. The node may be offline, blocked or misconfigured. " + ex.Message, ex);
+        }
     }
 
     public async Task StopAsync()

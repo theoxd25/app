@@ -18,7 +18,7 @@
 </Grid>
 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="20" Margin="0,0,9,0"><StackPanel>
-<TextBlock Text="PING TEST & BASELINE" FontSize="16" FontWeight="Bold"/><TextBlock Text="Compare repeated ICMP measurements to a target." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,14"/>
+<TextBlock Text="PING TEST &amp; BASELINE" FontSize="16" FontWeight="Bold"/><TextBlock Text="Compare repeated ICMP measurements to a target." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,14"/>
 <TextBlock Text="TARGET HOST / IP" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/><Grid Margin="0,7,0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="TargetBox" Text="1.1.1.1" VerticalContentAlignment="Center" Margin="0,0,8,0"/><Button x:Name="TestButton" Content="Run test" Click="TestButton_Click"/></Grid>
 <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><Button Content="Save baseline" Click="SaveBaseline_Click" Background="#344363"/><TextBlock x:Name="CompareValue" Text="No baseline" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="11"/></StackPanel>
 <TextBlock x:Name="TestStatus" Text="Ready · 10 probes" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,13"/>

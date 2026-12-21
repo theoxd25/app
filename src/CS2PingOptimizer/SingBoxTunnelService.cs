@@ -63,14 +63,28 @@ public sealed class SingBoxTunnelService : IDisposable
         _process = new Process { StartInfo = start, EnableRaisingEvents = true };
         _process.OutputDataReceived += (_, e) => CaptureRuntimeLine(e.Data);
         _process.ErrorDataReceived += (_, e) => CaptureRuntimeLine(e.Data);
-        _process.Exited += (_, _) => Output?.Invoke($"sing-box exited with code {_process?.ExitCode}.");
-        if (!_process.Start()) throw new InvalidOperationException("Could not start sing-box.");
-        _process.BeginOutputReadLine();
-        _process.BeginErrorReadLine();
-        // Remove the on-disk config after the core loads it; it contains node credentials.
-        File.Delete(_configPath);
-        _configPath = null;
+        _process.Exited += (_, _) =>
+        {
+            Output?.Invoke($"sing-box exited with code {_process?.ExitCode}.");
+            DeleteRuntimeConfig();
+        };
+        try
+        {
+            if (!_process.Start()) throw new InvalidOperationException("Could not start sing-box.");
+            _process.BeginOutputReadLine();
+            _process.BeginErrorReadLine();
+        }
+        catch
+        {
+            _process.Dispose();
+            _process = null;
+            DeleteRuntimeConfig();
+            throw;
+        }
 
+        // sing-box reads the config by path during startup. Keep it on disk for the
+        // entire process lifetime; deleting it immediately after Process.Start races
+        // the child process and causes "The system cannot find the file specified".
         await Task.Delay(1800, cancellationToken);
         if (_process.HasExited)
         {
@@ -80,6 +94,7 @@ public sealed class SingBoxTunnelService : IDisposable
             lock (_outputLock) details = _runtimeOutput.ToString();
             _process.Dispose();
             _process = null;
+            DeleteRuntimeConfig();
             throw new InvalidOperationException($"The tunnel stopped during startup (exit code {exitCode}). sing-box output: {Trim(details)}");
         }
         try
@@ -110,8 +125,21 @@ public sealed class SingBoxTunnelService : IDisposable
             }
         }
         catch (Exception ex) { Output?.Invoke("Stop warning: " + ex.Message); }
-        finally { process.Dispose(); }
+        finally
+        {
+            process.Dispose();
+            DeleteRuntimeConfig();
+        }
         Output?.Invoke("Tunnel process stopped. sing-box should have removed its TUN routes.");
+    }
+
+    private void DeleteRuntimeConfig()
+    {
+        var path = _configPath;
+        _configPath = null;
+        if (string.IsNullOrWhiteSpace(path)) return;
+        try { if (File.Exists(path)) File.Delete(path); }
+        catch (Exception ex) { Output?.Invoke("Could not remove temporary tunnel config: " + ex.Message); }
     }
 
     private async Task<string> EnsureEngineAsync(CancellationToken cancellationToken)

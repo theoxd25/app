@@ -16,11 +16,18 @@ public partial class MainWindow : Window
     private long? _baselineAverage;
     private double? _relayBaselineAverage;
     private readonly Dictionary<string, double> _relayBaseline = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SingBoxTunnelService _tunnelService = new();
+
+    private sealed record NodeChoice(PublicNodeCandidate Candidate)
+    {
+        public override string ToString() => $"{Candidate.Protocol} · {Candidate.Label} · {Candidate.Host}:{Candidate.Port}";
+    }
 
     public MainWindow()
     {
         InitializeComponent();
         _gameTimer.Tick += (_, _) => RefreshGameStatus();
+        _tunnelService.Output += message => Log(message);
         _gameTimer.Start();
         RefreshGameStatus();
         Log("Ready. No system-wide network settings have been changed.");
@@ -176,6 +183,11 @@ public partial class MainWindow : Window
             ProxyStatus.Text = "Reading public GitHub feeds and checking endpoints…";
             ProxyResults.Text = "Scanning ConfigCollector, V2RAYCONFIGSPOOL and free-nodes/fanqiang…";
             var results = await GitHubConfigDiscoveryService.DiscoverAndProbeAsync();
+            var importable = results.Where(x => x.TcpReachable && !string.IsNullOrWhiteSpace(x.ShareUri) && x.Protocol != "WireGuard").ToArray();
+            NodeSelector.ItemsSource = importable.Select(x => new NodeChoice(x)).ToArray();
+            NodeSelector.IsEnabled = importable.Length > 0;
+            NodeSelector.SelectedIndex = importable.Length > 0 ? 0 : -1;
+            ConnectButton.IsEnabled = importable.Length > 0 || _tunnelService.IsRunning;
             if (results.Count == 0)
             {
                 ProxyStatus.Text = "No supported share links found. Feeds may be unavailable or changed.";
@@ -185,11 +197,11 @@ public partial class MainWindow : Window
 
             var groups = results.GroupBy(x => x.Protocol).OrderBy(g => g.Key)
                 .Select(g => $"{g.Key}: {g.Count()}");
-            ProxyStatus.Text = $"{results.Count} configs found · TCP reachable: {results.Count(x => x.TcpReachable)} · " + string.Join("  |  ", groups);
+            ProxyStatus.Text = $"{results.Count} configs found · TCP reachable: {results.Count(x => x.TcpReachable)} · importable: {importable.Length} · " + string.Join("  |  ", groups);
             ProxyResults.Text = string.Join(Environment.NewLine, results
                 .OrderByDescending(x => x.TcpReachable).ThenBy(x => x.Protocol).Take(35)
                 .Select(x => $"{(x.TcpReachable ? "●" : "○")} {x.Protocol,-12} {x.Host}:{x.Port,-7} {x.Source}"));
-            Log($"GitHub discovery found {results.Count} protocol endpoints; {results.Count(x => x.TcpReachable)} accepted TCP connections. No VPN tunnel was started.");
+            Log($"GitHub discovery found {results.Count} endpoints; {importable.Length} are selectable for tunnel import. TCP reachability is not protocol validation.");
         }
         catch (Exception ex)
         {
@@ -199,6 +211,51 @@ public partial class MainWindow : Window
         finally { ProxyButton.IsEnabled = true; }
     }
 
+    private async void ConnectButton_Click(object sender, RoutedEventArgs e)
+    {
+        ConnectButton.IsEnabled = false;
+        try
+        {
+            if (_tunnelService.IsRunning)
+            {
+                await _tunnelService.StopAsync();
+                ConnectionStatus.Text = "Not connected";
+                ConnectButton.Content = "CONNECT";
+                Log("VPN tunnel disconnected.");
+                return;
+            }
+            if (NodeSelector.SelectedItem is not NodeChoice selected)
+            {
+                Log("Scan public configs and select a supported node first.");
+                return;
+            }
+            ConnectionStatus.Text = "Starting secure TUN…";
+            ConnectButton.Content = "STARTING…";
+            Log($"Starting {selected.Candidate.Protocol} node {selected.Candidate.Host}:{selected.Candidate.Port}. The node operator can observe traffic metadata.");
+            await _tunnelService.StartAsync(selected.Candidate.ShareUri);
+            ConnectionStatus.Text = $"Connected · {selected.Candidate.Protocol}";
+            ConnectButton.Content = "DISCONNECT";
+            Log("TUN process started and external HTTPS connectivity check passed. CS2 UDP gameplay still needs an in-match test.");
+        }
+        catch (Exception ex)
+        {
+            ConnectionStatus.Text = "Connection failed";
+            ConnectButton.Content = "CONNECT";
+            Log($"Tunnel connection failed: {ex.Message}");
+            MessageBox.Show(ex.Message, "CS2 VPN connection", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            ConnectButton.IsEnabled = _tunnelService.IsRunning || NodeSelector.Items.Count > 0;
+        }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _gameTimer.Stop();
+        _tunnelService.Dispose();
+        base.OnClosed(e);
+    }
     private async void ServerPingButton_Click(object sender, RoutedEventArgs e)
     {
         ServerPingButton.IsEnabled = false;

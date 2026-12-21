@@ -44,6 +44,12 @@ public partial class MainWindow : Window
             ProcessInfo.Text = running ? $"{processes.Length} cs2.exe process(es) detected" : "Waiting for cs2.exe";
             var peers = IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners();
             UdpInfo.Text = $"Local UDP sockets: {peers.Length}";
+            if (!_tunnelService.IsRunning && ConnectButton.Content?.ToString() == "DISCONNECT")
+            {
+                ConnectionStatus.Text = "Tunnel stopped";
+                ConnectButton.Content = "CONNECT";
+                ConnectButton.IsEnabled = NodeSelector.Items.Count > 0;
+            }
         }
         catch { UdpInfo.Text = "UDP diagnostics unavailable"; }
         finally { foreach (var p in processes) p.Dispose(); }

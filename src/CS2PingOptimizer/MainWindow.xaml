@@ -178,6 +178,7 @@
           <Border x:Name="NodesSection" Style="{StaticResource PanelCard}" Margin="0,16,0,0">
             <StackPanel>
               <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel><TextBlock Text="VPN NODE DISCOVERY" Style="{StaticResource SectionTitle}"/><TextBlock Text="Public community configs · inspect before use" Style="{StaticResource MutedText}" Margin="0,4,0,0"/></StackPanel>
                 <Button x:Name="ProxyButton" Grid.Column="1" Content="&#xE721;  FIND NODES" Click="ProxyScan_Click" HorizontalAlignment="Right" Padding="14,9"/>
               </Grid>

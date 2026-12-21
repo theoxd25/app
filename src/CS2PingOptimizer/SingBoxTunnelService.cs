@@ -225,7 +225,8 @@ public sealed class SingBoxTunnelService : IDisposable
                     ["type"] = "vmess", ["server"] = host, ["server_port"] = port,
                     ["uuid"] = root.GetProperty("id").GetString(),
                     ["security"] = ReadString(root, "scy") ?? "auto",
-                    ["alter_id"] = ReadInt(root, "aid")
+                    ["alter_id"] = ReadInt(root, "aid"),
+                    ["packet_encoding"] = "xudp"
                 };
                 var vmessTls = ReadString(root, "tls");
                 if (vmessTls is "tls" or "true")

@@ -29,6 +29,23 @@
 <Button x:Name="TraceButton" Content="Run traceroute (12 hops max)" Click="TraceButton_Click" HorizontalAlignment="Stretch" Background="#344363"/>
 <Border Background="{StaticResource Panel2}" CornerRadius="9" Padding="12" Margin="0,12,0,0"><StackPanel><TextBlock Text="What it does" FontWeight="SemiBold"/><TextBlock Text="Shows responding routers and hop latency. Some networks hide hops; timeouts are normal." Foreground="{StaticResource Muted}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel></Border>
 </StackPanel></Border></Grid>
+
+<Border Background="{StaticResource Panel}" CornerRadius="14" Padding="20" Margin="0,18,0,0">
+  <StackPanel>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="CS2 SERVER REGIONS · STEAM SDR" FontSize="16" FontWeight="Bold"/>
+        <TextBlock Text="Live relay POP list from Valve's Steam Datagram Relay configuration." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,0"/>
+      </StackPanel>
+      <Button x:Name="ServerPingButton" Grid.Column="1" Content="Load &amp; ping all regions" Click="ServerPingButton_Click" VerticalAlignment="Center"/>
+    </Grid>
+    <TextBlock x:Name="ServerPingStatus" Text="Not measured yet · first scan becomes the baseline" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,8"/>
+    <TextBox x:Name="ServerResults" IsReadOnly="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="230" Background="#0D1527" BorderThickness="0" Foreground="#B6C3D8" FontFamily="Consolas" FontSize="10" Padding="10"/>
+    <TextBlock Text="Important: these are ICMP measurements to Valve relay POP IPs, not guaranteed in-match server ping. Some relays block ICMP. For a before/after VPN comparison, include both CS2 and this app in the VPN's split-tunnel rules, then run the scan again." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,10,0,0"/>
+  </StackPanel>
+</Border>
+
 <Grid Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
 <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="19" Margin="0,0,9,0"><StackPanel><TextBlock Text="DNS BENCHMARK" FontSize="15" FontWeight="Bold"/><TextBlock Text="Cloudflare DoH vs Google DoH" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,10"/><Button x:Name="DnsButton" Content="Compare DNS lookup speed" Click="DnsTest_Click" HorizontalAlignment="Stretch"/><TextBlock x:Name="DnsStatus" Text="No DNS test yet" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0"/></StackPanel></Border>
 <Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="19" Margin="9,0,0,0"><StackPanel><TextBlock Text="PUBLIC PROXY DISCOVERY" FontSize="15" FontWeight="Bold"/><TextBlock Text="Fetch public SOCKS5 listings (untrusted)" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,10"/><Button x:Name="ProxyButton" Content="Fetch &amp; test proxy protocols" Click="ProxyScan_Click" HorizontalAlignment="Stretch" Background="#344363"/><TextBlock x:Name="ProxyStatus" Text="Discovery only · no automatic routing" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0"/><TextBox x:Name="ProxyResults" IsReadOnly="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" Height="112" Background="#0D1527" BorderThickness="0" Foreground="#B6C3D8" FontSize="9" Margin="0,8,0,0"/></StackPanel></Border>

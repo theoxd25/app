@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace CS2PingOptimizer;
 
@@ -341,6 +342,8 @@ public partial class MainWindow : Window
         SelectedRegionName.Text = item.Description;
         SelectedRegionPing.Text = item.Source.AverageMs.HasValue ? $"{item.Source.AverageMs.Value:0.0} ms" : "No reply";
         SelectedRegionMeta.Text = $"Steam POP {item.PopId}  ·  {item.Source.Replies}/{item.Source.Sent} probes replied  ·  {item.CountryCode}";
+        SelectedRegionPing.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(0.35, 1.0, TimeSpan.FromMilliseconds(260)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
     }
 
     private void SelectBestRegion_Click(object sender, RoutedEventArgs e)

@@ -91,7 +91,7 @@
             </Grid>
             <TextBlock x:Name="ServerPingStatus" Text="Scan once to save your baseline. Scan again after a tunnel is active." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,8"/>
             <TextBox x:Name="ServerResults" IsReadOnly="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="205" Background="#0D1527" BorderThickness="0" Foreground="#C6D2E8" FontFamily="Segoe UI" FontSize="11" Padding="11"/>
-            <TextBlock Text="Relay ICMP estimates are not guaranteed in-match ping. A VPN comparison is valid only if both this app and CS2 use the tunnel." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"/>
+            <TextBlock Text="Relay ICMP estimates are not guaranteed in-match ping, and some proxy nodes cannot carry ICMP. Verify the route with a real CS2 match after connecting." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"/>
           </StackPanel>
         </Border>
 

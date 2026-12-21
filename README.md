@@ -28,6 +28,18 @@ The interaction and information architecture were informed by public projects su
 
 **Server-selection note:** selecting a Steam POP in this app is currently for inspection and comparison only. It does not alter Valve matchmaking or force CS2 to use that POP.
 
+## One-click automatic connect
+
+The primary **AUTO CONNECT** action now performs the setup workflow:
+1. Shows a safety confirmation before routing system-wide traffic through an untrusted public community node.
+2. Fetches fresh public configs from the configured GitHub feeds.
+3. Filters supported share links and measures TCP connection-establishment time for reachable endpoints. This is a preliminary ranking signal, not a game-ping measurement.
+4. Tries candidates in latency order. Each candidate must pass sing-box configuration validation, tunnel startup and a tunneled HTTPS egress check before it is considered connected. Failed candidates are skipped automatically.
+5. If `cs2.exe` is not running, asks Steam to launch Counter-Strike 2 (AppID 730), then waits for the game process.
+6. Runs a best-effort Steam relay ICMP scan and displays the results.
+
+The app is manifested to request administrator privileges because Windows TUN routing requires them. The connect button is available immediately; users no longer need to scan nodes manually first.
+
 ## Real tunnel engine
 
 The Windows client now integrates the official **sing-box 1.14.10** engine in TUN mode.
@@ -35,7 +47,7 @@ The Windows client now integrates the official **sing-box 1.14.10** engine in TU
 - On first connection, it downloads the official Windows x64 release archive directly from SagerNet and verifies its SHA-256 digest before extracting it under `%LOCALAPPDATA%\\CS2PingOptimizer\\engine`.
 - Creates a Windows TUN interface named `CS2 Ping Optimizer`, configures automatic routes and strict DNS handling, and runs sing-box as a child process.
 - Validates generated configuration with `sing-box check` before starting the tunnel.
-- The app only enables a discovered share link when its TCP endpoint is reachable; it then tests HTTPS connectivity through the TUN before showing the connection as active.
+- The automatic workflow ranks reachable TCP endpoints by connection-establishment time (UDP-only candidates may have unknown timing), tries candidates in order, and requires sing-box config validation plus a tunneled HTTPS egress check before showing a tunnel as active.
 - Connect/disconnect stops and supervises the sing-box process. The app requests Windows administrator elevation because system TUN routing requires it.
 - Import adapter currently supports VLESS (TLS/Reality, WebSocket and gRPC), VMess (TLS, WebSocket and gRPC), Trojan, Shadowsocks without plugins, Hysteria2 and TUIC.
 - WireGuard profile endpoints may be discovered in feeds but are not yet selectable for connection. HTTP/SOCKS-only proxies are not treated as game VPNs.

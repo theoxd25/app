@@ -119,11 +119,11 @@
                 <StackPanel Orientation="Horizontal"><Border Background="#243251" CornerRadius="6" Padding="7,4"><TextBlock Text="LIVE SESSION" FontSize="9" FontWeight="Bold" Foreground="#AEBBFF"/></Border><TextBlock x:Name="GameStatus" Text="CS2 not detected" Foreground="{StaticResource Muted}" FontSize="10" VerticalAlignment="Center" Margin="10,0,0,0"/></StackPanel>
                 <TextBlock x:Name="ConnectionStatus" Text="Not connected" FontSize="25" FontWeight="Bold" Margin="0,12,0,3"/>
                 <TextBlock x:Name="ProcessInfo" Text="Waiting for cs2.exe" Foreground="{StaticResource Muted}" FontSize="11"/>
-                <TextBlock Text="TUN routes system traffic through the selected community node. Check node trust before connecting." Foreground="#8190AA" FontSize="10" TextWrapping="Wrap" MaxWidth="540" Margin="0,12,0,0"/>
+                <TextBlock Text="One click: discover fresh nodes, test routes, connect to the best verified option, then launch CS2 if needed." Foreground="#8190AA" FontSize="10" TextWrapping="Wrap" MaxWidth="540" Margin="0,12,0,0"/>
               </StackPanel>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <Button x:Name="ConnectButton" Content="CONNECT" Height="54" FontSize="14" IsEnabled="False" Click="ConnectButton_Click" Background="#6474FF"/>
-                <TextBlock Text="&#xE83D;  Administrator permission required" FontFamily="Segoe UI" Foreground="#7889A7" FontSize="9" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                <Button x:Name="ConnectButton" Content="AUTO CONNECT" Height="54" FontSize="14" IsEnabled="True" Click="ConnectButton_Click" Background="#6474FF"/>
+                <TextBlock Text="&#xE83D;  Admin · automatic node selection" FontFamily="Segoe UI" Foreground="#7889A7" FontSize="9" HorizontalAlignment="Center" Margin="0,10,0,0"/>
               </StackPanel>
             </Grid>
           </Border>

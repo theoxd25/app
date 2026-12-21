@@ -1,37 +1,46 @@
-# CS2 Ping Optimizer
+# CS2 VPN / Ping Optimizer
 
-Portable Windows desktop diagnostics for Counter-Strike 2. The release is published as a self-contained Windows x64 executable (no separately installed .NET runtime required).
+A portable Windows x64 dashboard for CS2 network diagnostics and public VPN-config discovery.
 
-## Included in the current build
+## Current features
 
-- Detects whether `cs2.exe` is running.
-- Repeated ICMP latency test with min/average/max, packet loss and range-based variation.
-- In-memory baseline and before/after comparison.
-- ICMP traceroute (up to 12 hops).
-- Cloudflare and Google DNS-over-HTTPS lookup benchmark. It does not change Windows DNS settings.
-- Public proxy feed discovery from Dahono and ProxyNests.
-- Live Steam Datagram Relay (SDR) POP discovery from Valve's official `ISteamApps/GetSDRConfig` endpoint.
-- Per-region relay ICMP measurements (min/average/max-derived range, reply count/loss) and in-memory before/after comparison.
-- Lightweight protocol handshake probes for public IPv4 proxy candidates:
-  - SOCKS5 no-auth greeting
-  - SOCKS5 UDP ASSOCIATE command acceptance
-  - HTTP CONNECT acceptance
-- Results are displayed in the app and activity log.
-- No third-party runtime or client installation is needed for these diagnostics.
+- Simplified VPN-style dashboard with CS2 process detection and connection state.
+- Steam Datagram Relay (SDR) region discovery from Valve's official public configuration.
+- Country flags for recognized relay POP codes.
+- Before/after relay latency comparison using the first successful scan as the baseline.
+- Min/average/max ping, packet-loss estimate and relay-region ranking.
+- GitHub public-config discovery from ConfigCollector, V2RAYCONFIGSPOOL and free-nodes/fanqiang.
+- Share-link parsing for VLESS, VMess, Trojan, Shadowsocks, Hysteria2 and TUIC; basic WireGuard Endpoint profile detection.
+- Basic TCP endpoint reachability checks for discovered nodes.
+- Advanced ICMP target test, traceroute and DNS-over-HTTPS benchmark.
+- Self-contained Windows x64 publish; no separate .NET runtime install required.
 
-## Important limits and safety
+## Important: connection engine is not active yet
 
-This app is not currently a VPN and does not route CS2 traffic through discovered proxies. A successful SOCKS5 UDP ASSOCIATE reply only means the proxy accepted the command; it does not prove that its UDP relay works end-to-end or that it is suitable for CS2. The app closes test connections immediately and does not send game traffic, credentials, or user data through public proxies. Only public IPv4 endpoints are probed; private, loopback, link-local and reserved address ranges are rejected.
+This build is **not a functioning VPN tunnel**. The Connect button is intentionally disabled. The GitHub scanner only reads public share links, extracts protocol/host/port metadata and checks whether a TCP connection can be opened. It does not authenticate to a node, validate end-to-end UDP forwarding, establish a tunnel, or route CS2 traffic.
 
-The current protocol probes cover SOCKS5 no-auth, SOCKS5 UDP ASSOCIATE negotiation, and HTTP CONNECT. They do not claim support for every proxy protocol, authenticated proxy mode, arbitrary VPN protocol, or production UDP tunneling.
+Public free configs are untrusted and may be malicious, expired, overloaded or operated by unknown parties. Do not send personal, account or payment traffic through them. No config credentials are printed in the results or automatically connected.
 
-The SDR region panel measures Valve relay POP IPs from the official Steam SDR configuration. These are relay-path estimates, not actual match-server endpoints or guaranteed in-game CS2 ping; Valve does not expose the actual game-server IPs through this public config. Some relay IPs block ICMP. For a VPN before/after comparison, the VPN must route this app's own probe traffic too (include CS2PingOptimizer.exe as well as cs2.exe in split-tunnel rules), otherwise the displayed measurements remain on the normal route.\n\nICMP latency is not the in-game CS2 server ping. Game servers may block ICMP. DNS lookup latency normally does not reduce latency for an already-established game session. A true CS2-only alternate route requires process-scoped packet interception and a trusted UDP-capable relay; on Windows that generally requires a signed driver or an OS networking component. This build does not install drivers, change the default route, alter system DNS/firewall/adapter settings, or promise ping reduction.
+A future real tunnel implementation requires a maintained engine (for example sing-box), a verified Windows TUN/Wintun setup, explicit user consent, safe config validation, and process-scoped routing for both CS2 and the app's own measurement traffic. Windows may require administrator permission to create a TUN adapter. This project does not silently change the default route, DNS, firewall or adapters.
+
+## Interpreting ping
+
+The region scanner pings Valve Steam Datagram Relay POP addresses. These measurements are relay-path estimates, **not actual in-match CS2 server ping**. Some POPs block ICMP. Before/after comparison is meaningful only when the measurement app and CS2 are both routed through the same tunnel.
+
+## Public discovery sources
+
+- [ConfigCollector](https://github.com/yangzhijun0325/ConfigCollector)
+- [V2RAYCONFIGSPOOL](https://github.com/ARMANERGAN/V2RAYCONFIGSPOOL)
+- [free-nodes/fanqiang](https://github.com/free-nodes/fanqiang)
+- [sing-box](https://github.com/SagerNet/sing-box)
 
 ## Build
 
-GitHub Actions builds a self-contained Windows x64 single-file publish using .NET 10. The executable is available as the `CS2PingOptimizer-win-x64` artifact after the workflow succeeds.
+GitHub Actions publishes a self-contained Windows x64 artifact after a successful run.
 
-- [Windows build workflow](.github/workflows/build-windows.yml)\n- [Valve Steam SDR configuration endpoint](https://api.steampowered.com/ISteamApps/GetSDRConfig/v1/?appid=730)\n- [CS2 Server Picker (legacy reference)](https://github.com/FN-FAL113/cs2-server-picker) · [Server Picker X (current successor)](https://github.com/FN-FAL113/server-picker-x)
+- [Windows build workflow](.github/workflows/build-windows.yml)
+- [Valve Steam SDR configuration endpoint](https://api.steampowered.com/ISteamApps/GetSDRConfig/v1/?appid=730)
+- [Server Picker X](https://github.com/FN-FAL113/server-picker-x)
 - [Latest workflow runs](https://github.com/theoxd25/app/actions)
 
 ## Run from source

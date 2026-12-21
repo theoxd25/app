@@ -15,6 +15,19 @@ A portable Windows x64 dashboard for CS2 network diagnostics and public VPN-conf
 - Advanced ICMP target test, traceroute and DNS-over-HTTPS benchmark.
 - Self-contained Windows x64 publish; no separate .NET runtime install required.
 
+## Redesigned interface
+
+The WPF client now uses a dark, compact network-control layout with:
+- A left navigation rail that jumps to Overview, Server locations, VPN nodes, Diagnostics and Activity.
+- Server locations rendered as an interactive list rather than a read-only text dump. Select a relay to inspect its flag, measured latency and packet-loss estimate; filter by city, POP code or country; jump to the best responding relay.
+- Offline vector-drawn country flags through a native WPF control. Flags do not depend on emoji fonts, remote image requests or a network connection.
+- Consistent Segoe Fluent icon glyphs, clear latency colour states, hover/press transitions, a short startup fade and animated selected-region feedback.
+- Separate node discovery and diagnostics panels with a clearer visual hierarchy.
+
+The interaction and information architecture were informed by public projects such as [CS2 Matchmaking Server Picker](https://github.com/simonsagstetter/cs2-mm-server-picker) (focused relay selection and latency comparison), [Hiddify](https://github.com/hiddify/hiddify-app) (simple multi-protocol client workflow), and [Singboard](https://github.com/Yuu518/singboard) (separate overview, proxy, connection and log surfaces). This project keeps its own WPF implementation and does not copy their source or assets.
+
+**Server-selection note:** selecting a Steam POP in this app is currently for inspection and comparison only. It does not alter Valve matchmaking or force CS2 to use that POP.
+
 ## Real tunnel engine
 
 The Windows client now integrates the official **sing-box 1.14.10** engine in TUN mode.

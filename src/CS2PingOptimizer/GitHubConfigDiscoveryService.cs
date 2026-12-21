@@ -17,7 +17,7 @@ public static class GitHubConfigDiscoveryService
         ("V2RAYCONFIGSPOOL", "https://raw.githubusercontent.com/ARMANERGAN/V2RAYCONFIGSPOOL/main/V2RAY_SUB.txt"),
         ("free-nodes/fanqiang", "https://raw.githubusercontent.com/free-nodes/fanqiang/main/README.md")
     };
-    private static readonly Regex UriPattern = new(@"(?i)(?:vless|vmess|trojan|ss|shadowsocks|hysteria2|hy2|tuic)://[^\s<>]+", RegexOptions.Compiled);
+    private static readonly Regex UriPattern = new(@"(?i)(?:vless|vmess|trojan|ss|shadowsocks|hysteria2|hy2|tuic|wireguard)://[^\s<>]+", RegexOptions.Compiled);
     private static readonly Regex WireGuardEndpoint = new(@"(?im)^\s*Endpoint\s*=\s*(?<host>[^:\s]+):(?<port>\d{1,5})\s*$", RegexOptions.Compiled);
 
     public static async Task<IReadOnlyList<PublicNodeCandidate>> DiscoverAndProbeAsync(CancellationToken cancellationToken = default)

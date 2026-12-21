@@ -103,7 +103,7 @@
         <StackPanel Margin="28,25,28,35">
           <Grid>
             <StackPanel>
-              <TextBlock Text="NETWORK OVERVIEW" Foreground="#8797B3" FontSize="9" FontWeight="Bold" CharacterSpacing="1.2"/>
+              <TextBlock Text="NETWORK OVERVIEW" Foreground="#8797B3" FontSize="9" FontWeight="Bold"/>
               <TextBlock Text="Your route. Your match." FontSize="29" FontWeight="Bold" Margin="0,5,0,0"/>
               <TextBlock Text="Measure Steam relay latency, choose a node and test your real route." Foreground="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"/>
             </StackPanel>

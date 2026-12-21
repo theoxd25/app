@@ -66,7 +66,7 @@
               <TextBlock Text="C" FontSize="25" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="CS2 NETWORK" FontSize="13" FontWeight="Bold" CharacterSpacing="120"/>
+              <TextBlock Text="CS2 NETWORK" FontSize="13" FontWeight="Bold"/>
               <TextBlock Text="STUDIO  /  BETA" Foreground="#71819E" FontSize="9" Margin="0,2,0,0"/>
             </StackPanel>
           </Grid>

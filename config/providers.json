@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-21",
+  "providers": [
+    {
+      "id": "windscribe-free",
+      "name": "Windscribe Free",
+      "kind": "official-vpn-client",
+      "url": "https://windscribe.com/features/windows",
+      "freeTier": true,
+      "udpProtocols": ["WireGuard", "OpenVPN UDP"],
+      "splitTunneling": "advertised-on-free-windows-tier",
+      "integration": "user-installed-client",
+      "recommendedForCs2Experiment": true,
+      "requiresUserSetup": true,
+      "notes": "10 GB/month with confirmed email according to vendor page. User must explicitly include CS2 in split-tunnel rules. Verify installed-client behavior."
+    },
+    {
+      "id": "cloudflare-warp",
+      "name": "Cloudflare WARP",
+      "kind": "official-vpn-client",
+      "url": "https://developers.cloudflare.com/warp-client/warp-modes/",
+      "freeTier": true,
+      "udpProtocols": ["MASQUE"],
+      "splitTunneling": "not-verified-for-consumer-process-scoped-use",
+      "integration": "user-installed-client",
+      "recommendedForCs2Experiment": false,
+      "requiresUserSetup": true,
+      "notes": "Consumer traffic mode tunnels device traffic; DNS-only mode does not tunnel game packets."
+    },
+    {
+      "id": "proton-free",
+      "name": "Proton VPN Free",
+      "kind": "official-vpn-client",
+      "url": "https://protonvpn.com/support/proton-vpn-plans",
+      "freeTier": true,
+      "udpProtocols": ["WireGuard", "OpenVPN"],
+      "splitTunneling": "paid-feature-on-windows",
+      "integration": "user-installed-client",
+      "recommendedForCs2Experiment": false,
+      "requiresUserSetup": true,
+      "notes": "Free tier has limited server choice; Windows split tunneling is documented as paid."
+    },
+    {
+      "id": "dahono-public-proxies",
+      "name": "Dahono public proxy feed",
+      "kind": "untrusted-proxy-discovery-api",
+      "url": "https://router.dahono.com/api/proxy/free?country=TR&protocol=socks5&format=txt&limit=100",
+      "freeTier": true,
+      "udpProtocols": [],
+      "splitTunneling": "not-applicable",
+      "integration": "discovery-only",
+      "recommendedForCs2Experiment": false,
+      "requiresUserSetup": false,
+      "notes": "Public proxy feed; SOCKS5 label does not establish UDP ASSOCIATE support, trustworthiness, or stable latency. Never route CS2 traffic through entries automatically."
+    },
+    {
+      "id": "proxynests-public",
+      "name": "ProxyNests public feed",
+      "kind": "untrusted-proxy-discovery-api",
+      "url": "https://api.proxynests.net/public/proxies?protocol=socks5&limit=50",
+      "freeTier": true,
+      "udpProtocols": [],
+      "splitTunneling": "not-applicable",
+      "integration": "discovery-only",
+      "recommendedForCs2Experiment": false,
+      "requiresUserSetup": false,
+      "notes": "Public proxy list; documentation indicates no UDP support. Discovery/testing only; never route game traffic."
+    },
+    {
+      "id": "freeproxydb",
+      "name": "FreeProxyDB",
+      "kind": "untrusted-proxy-discovery-api",
+      "url": "https://freeproxydb.com/documentation/apiDocs",
+      "freeTier": true,
+      "udpProtocols": [],
+      "splitTunneling": "not-applicable",
+      "integration": "discovery-only",
+      "recommendedForCs2Experiment": false,
+      "requiresUserSetup": false,
+      "notes": "Proxy directory API, not a trusted UDP tunnel provider."
+    }
+  ],
+  "safety": {
+    "neverAutoRoutePublicProxies": true,
+    "neverChangeSystemDefaultRoute": true,
+    "neverChangeSystemDns": true,
+    "requireProcessScopedUdpTunnelForGameRouting": true,
+    "neverStoreThirdPartyVpnCredentials": true
+  }
+}

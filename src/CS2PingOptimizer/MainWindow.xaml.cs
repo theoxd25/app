@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private readonly System.Windows.Threading.DispatcherTimer _gameTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private long? _baselineAverage;
+    private readonly Dictionary<string, double> _relayBaseline = new(StringComparer.OrdinalIgnoreCase);
 
     public MainWindow()
     {
@@ -218,6 +219,54 @@ public partial class MainWindow : Window
             Log("Probes test protocol handshakes only. UDP relay data transfer and CS2 compatibility are not established; no game traffic was routed.");
         }
         finally { ProxyButton.IsEnabled = true; }
+    }
+
+
+    private async void ServerPingButton_Click(object sender, RoutedEventArgs e)
+    {
+        ServerPingButton.IsEnabled = false;
+        try
+        {
+            ServerPingStatus.Text = "Fetching official Steam SDR relay list and measuring POP latency…";
+            ServerResults.Text = "";
+            var results = await ServerRelayService.FetchAndMeasureAsync();
+            if (results.Count == 0)
+            {
+                ServerPingStatus.Text = "Steam returned no IPv4 relay endpoints.";
+                return;
+            }
+
+            if (_relayBaseline.Count == 0)
+            {
+                foreach (var item in results.Where(x => x.AverageMs.HasValue))
+                    _relayBaseline[item.PopId] = item.AverageMs!.Value;
+            }
+
+            ServerResults.Text = string.Join(Environment.NewLine, results.Select(item =>
+            {
+                var avg = item.AverageMs.HasValue ? $"{item.AverageMs.Value,6:0.0} ms" : " timeout";
+                var loss = $"{item.PacketLossPercent,5:0}% loss";
+                var delta = item.AverageMs.HasValue && _relayBaseline.TryGetValue(item.PopId, out var baseline)
+                    ? $"  Δ {item.AverageMs.Value - baseline:+0.0;-0.0;0.0} ms"
+                    : "";
+                return $"{item.PopId,-7} {item.Description,-34} {avg}  {loss}{delta}";
+            }));
+
+            var reachable = results.Count(x => x.AverageMs.HasValue);
+            var best = results.FirstOrDefault(x => x.AverageMs.HasValue);
+            ServerPingStatus.Text = $"Steam SDR POPs: {results.Count} · responding: {reachable} · " +
+                (best is null ? "No ICMP replies (relays may block ping)." :
+                $"lowest relay estimate: {best.Description} {best.AverageMs:0.0} ms");
+            Log($"Measured {results.Count} Steam SDR POPs; {reachable} returned ICMP replies. Values are relay estimates, not actual match-server ping.");
+            if (_relayBaseline.Count > 0)
+                Log("Comparison uses the first successful measurement as baseline. For VPN comparison, include this app in the VPN split-tunnel list as well as CS2.");
+        }
+        catch (Exception ex)
+        {
+            ServerPingStatus.Text = $"Could not load Steam SDR data: {ex.Message}";
+            Log($"Steam SDR measurement failed: {ex.GetType().Name}: {ex.Message}");
+        }
+        finally { ServerPingButton.IsEnabled = true; }
     }
 
     private void OpenWindscribe_Click(object sender, RoutedEventArgs e) =>

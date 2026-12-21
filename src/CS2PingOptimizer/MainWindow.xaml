@@ -1,0 +1,41 @@
+<Window x:Class="CS2PingOptimizer.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="CS2 Ping Optimizer" Width="1280" Height="820" MinWidth="1050" MinHeight="700" WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}" Foreground="White" FontFamily="Segoe UI">
+<Grid>
+<Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<Border Grid.Column="0" Background="#0E1628" Padding="22">
+<DockPanel>
+<StackPanel DockPanel.Dock="Top">
+<StackPanel Orientation="Horizontal" Margin="0,8,0,34"><Border Width="38" Height="38" CornerRadius="11" Background="#5968F2"><TextBlock Text="C" FontSize="23" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><StackPanel Margin="11,0,0,0" VerticalAlignment="Center"><TextBlock Text="CS2 OPTIMIZER" FontWeight="Bold" FontSize="14"/><TextBlock Text="NETWORK CONTROL" FontSize="9" Foreground="{StaticResource Muted}" CharacterSpacing="2"/></StackPanel></StackPanel>
+<TextBlock Text="WORKSPACE" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold" Margin="4,0,0,12"/>
+<Border Background="#202B49" CornerRadius="9" Padding="13" Margin="0,0,0,7"><TextBlock Text="◈   Overview" FontWeight="SemiBold"/></Border>
+<TextBlock Text="◎   Server testing" Margin="13,13" Foreground="#B5C1D7"/>
+<TextBlock Text="⌁   Optimization" Margin="13,13" Foreground="#B5C1D7"/>
+<TextBlock Text="▤   Benchmark history" Margin="13,13" Foreground="#B5C1D7"/>
+<TextBlock Text="⚙   Settings" Margin="13,13" Foreground="#B5C1D7"/>
+</StackPanel>
+<Border DockPanel.Dock="Bottom" Background="#172238" CornerRadius="10" Padding="12"><StackPanel><TextBlock Text="SAFETY MODE" Foreground="{StaticResource Green}" FontSize="10" FontWeight="Bold"/><TextBlock Text="System-wide network settings are not modified." TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,6,0,0"/></StackPanel></Border>
+</DockPanel>
+</Border>
+<ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="34,27,34,30">
+<Grid><StackPanel><TextBlock Text="NETWORK OVERVIEW" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold" CharacterSpacing="2"/><TextBlock Text="Your CS2 connection" FontSize="29" FontWeight="Bold" Margin="0,5,0,0"/><TextBlock Text="Measure your route. Compare results. Keep control." Foreground="{StaticResource Muted}" Margin="0,4,0,0"/></StackPanel><Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="#172238" CornerRadius="20" Padding="13,8"><StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="{StaticResource Green}" Margin="0,0,8,0"/><TextBlock Text="LOCAL MONITORING" FontSize="10" FontWeight="Bold"/></StackPanel></Border></Grid>
+<Grid Margin="0,25,0,18"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Background="{StaticResource Panel}" CornerRadius="13" Padding="18" Margin="0,0,12,0"><StackPanel><TextBlock Text="CS2 STATUS" Foreground="{StaticResource Muted}" FontSize="11"/><TextBlock x:Name="GameStatus" Text="Not detected" FontSize="23" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock x:Name="ProcessInfo" Text="Waiting for cs2.exe" Foreground="{StaticResource Muted}" FontSize="11"/></StackPanel></Border>
+<Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="13" Padding="18" Margin="6,0"><StackPanel><TextBlock Text="LATEST LATENCY" Foreground="{StaticResource Muted}" FontSize="11"/><StackPanel Orientation="Horizontal" Margin="0,5,0,0"><TextBlock x:Name="PingValue" Text="—" FontSize="31" FontWeight="Bold"/><TextBlock Text=" ms" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="5,0,0,6"/></StackPanel><TextBlock Text="ICMP probe · selected target" Foreground="{StaticResource Muted}" FontSize="11"/></StackPanel></Border>
+<Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="13" Padding="18" Margin="12,0,0,0"><StackPanel><TextBlock Text="OPTIMIZATION" Foreground="{StaticResource Muted}" FontSize="11"/><TextBlock Text="Safe mode" FontSize="23" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="No global network changes" Foreground="{StaticResource Green}" FontSize="11"/></StackPanel></Border>
+</Grid>
+<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<Border Background="{StaticResource Panel}" CornerRadius="14" Padding="22" Margin="0,0,10,0"><StackPanel>
+<TextBlock Text="SERVER PING TEST" FontSize="16" FontWeight="Bold"/><TextBlock Text="Probe a server or IP address and record actual measurements." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,18"/>
+<TextBlock Text="TARGET HOST / IP" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/><Grid Margin="0,7,0,12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="TargetBox" Text="1.1.1.1" VerticalContentAlignment="Center" Margin="0,0,9,0"/><Button x:Name="TestButton" Content="Run test" Click="TestButton_Click"/></Grid>
+<TextBlock x:Name="TestStatus" Text="Ready · 10 probes recommended" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,12"/>
+<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="MIN" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="MinValue" Text="—" FontSize="20" FontWeight="SemiBold"/></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="AVERAGE" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="AvgValue" Text="—" FontSize="20" FontWeight="SemiBold"/></StackPanel><StackPanel Grid.Column="2"><TextBlock Text="MAX" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="MaxValue" Text="—" FontSize="20" FontWeight="SemiBold"/></StackPanel></Grid>
+</StackPanel></Border>
+<Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="22" Margin="10,0,0,0"><StackPanel><TextBlock Text="OPTIMIZATION METHODS" FontSize="16" FontWeight="Bold"/><TextBlock Text="Available modules" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,14"/>
+<Border Background="{StaticResource Panel2}" CornerRadius="9" Padding="12" Margin="0,0,0,8"><StackPanel><TextBlock Text="01  ·  Route diagnostics" FontWeight="SemiBold"/><TextBlock Text="Compare latency to candidate endpoints" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,4,0,0"/></StackPanel></Border>
+<Border Background="{StaticResource Panel2}" CornerRadius="9" Padding="12" Margin="0,0,0,8"><StackPanel><TextBlock Text="02  ·  Process isolation" FontWeight="SemiBold"/><TextBlock Text="Identify CS2-owned network peers" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,4,0,0"/></StackPanel></Border>
+<Border Background="{StaticResource Panel2}" CornerRadius="9" Padding="12"><StackPanel><TextBlock Text="03  ·  Relay routing (planned)" FontWeight="SemiBold"/><TextBlock Text="Requires dedicated relay infrastructure" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,4,0,0"/></StackPanel></Border>
+</StackPanel></Border>
+</Grid>
+<Border Background="#172238" CornerRadius="12" Padding="16" Margin="0,18,0,0"><StackPanel><TextBlock Text="IMPORTANT · MEASUREMENT ACCURACY" Foreground="#F2C879" FontWeight="Bold" FontSize="11"/><TextBlock Text="ICMP ping to a hostname is not the same as in-game CS2 latency. Some game servers block ICMP. This first build reports only measured probe results; it does not fabricate post-optimization numbers or promise lower ping. A true per-game alternate route requires a dedicated, process-scoped tunnel and relay servers." Foreground="#B6C3D8" TextWrapping="Wrap" FontSize="11" Margin="0,6,0,0"/></StackPanel></Border>
+<TextBlock Text="CS2 PING OPTIMIZER  •  EARLY ACCESS" Foreground="#586781" FontSize="9" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+</StackPanel></ScrollViewer>
+</Grid></Window>

@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
     private readonly System.Windows.Threading.DispatcherTimer _gameTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private long? _baselineAverage;
+    private double? _relayBaselineAverage;
     private readonly Dictionary<string, double> _relayBaseline = new(StringComparer.OrdinalIgnoreCase);
 
     public MainWindow()
@@ -173,61 +174,38 @@ public partial class MainWindow : Window
         ProxyButton.IsEnabled = false;
         try
         {
-            ProxyStatus.Text = "Fetching public proxy feeds and probing protocols…";
-            ProxyResults.Text = "";
-            var sources = new[]
+            ProxyStatus.Text = "Reading public GitHub feeds and checking endpoints…";
+            ProxyResults.Text = "Scanning ConfigCollector, V2RAYCONFIGSPOOL and free-nodes/fanqiang…";
+            var results = await GitHubConfigDiscoveryService.DiscoverAndProbeAsync();
+            if (results.Count == 0)
             {
-                ("Dahono", "https://router.dahono.com/api/proxy/free?country=TR&protocol=socks5&format=txt&limit=100"),
-                ("ProxyNests", "https://api.proxynests.net/public/proxies?protocol=socks5&limit=50")
-            };
-            var endpoints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var source in sources)
-            {
-                try
-                {
-                    using var response = await Http.GetAsync(source.Item2);
-                    response.EnsureSuccessStatusCode();
-                    var body = await response.Content.ReadAsStringAsync();
-                    foreach (Match match in Regex.Matches(body, @"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}:\d{1,5}(?!\d)"))
-                        endpoints.Add(match.Value);
-                    Log($"{source.Item1}: feed returned {endpoints.Count} cumulative endpoint candidates.");
-                }
-                catch (Exception ex) { Log($"{source.Item1}: feed unavailable ({ex.GetType().Name})."); }
-            }
-
-            var candidates = endpoints.Take(12).ToArray();
-            if (candidates.Length == 0)
-            {
-                ProxyStatus.Text = "No IPv4:port endpoints found in the feeds.";
+                ProxyStatus.Text = "No supported share links found. Feeds may be unavailable or changed.";
+                ProxyResults.Text = "";
                 return;
             }
 
-            var results = new List<ProxyProbeResult>();
-            foreach (var endpoint in candidates)
-            {
-                var result = await ProxyProtocolTester.TestAsync(endpoint);
-                results.Add(result);
-                Log($"{endpoint}: {result.Detail}");
-                ProxyResults.Text = string.Join(Environment.NewLine, results.Select(x =>
-                    $"{x.Endpoint,-22} TCP:{(x.TcpReachable ? "OK" : "--")}  SOCKS5:{(x.Socks5NoAuth ? "OK" : "--")}  UDP ASSOC:{(x.UdpAssociate ? "OK" : "--")}  HTTP CONNECT:{(x.HttpConnect ? "OK" : "--")}"));
-            }
-
-            var udpCount = results.Count(x => x.UdpAssociate);
-            var socksCount = results.Count(x => x.Socks5NoAuth);
-            var httpCount = results.Count(x => x.HttpConnect);
-            ProxyStatus.Text = $"Checked {results.Count} endpoints · SOCKS5 {socksCount} · UDP ASSOCIATE {udpCount} · HTTP CONNECT {httpCount}";
-            Log("Probes test protocol handshakes only. UDP relay data transfer and CS2 compatibility are not established; no game traffic was routed.");
+            var groups = results.GroupBy(x => x.Protocol).OrderBy(g => g.Key)
+                .Select(g => $"{g.Key}: {g.Count()}");
+            ProxyStatus.Text = $"{results.Count} configs found · TCP reachable: {results.Count(x => x.TcpReachable)} · " + string.Join("  |  ", groups);
+            ProxyResults.Text = string.Join(Environment.NewLine, results
+                .OrderByDescending(x => x.TcpReachable).ThenBy(x => x.Protocol).Take(35)
+                .Select(x => $"{(x.TcpReachable ? "●" : "○")} {x.Protocol,-12} {x.Host}:{x.Port,-7} {x.Source}"));
+            Log($"GitHub discovery found {results.Count} protocol endpoints; {results.Count(x => x.TcpReachable)} accepted TCP connections. No VPN tunnel was started.");
+        }
+        catch (Exception ex)
+        {
+            ProxyStatus.Text = $"Discovery failed: {ex.GetType().Name}";
+            Log($"GitHub config scan failed: {ex.Message}");
         }
         finally { ProxyButton.IsEnabled = true; }
     }
-
 
     private async void ServerPingButton_Click(object sender, RoutedEventArgs e)
     {
         ServerPingButton.IsEnabled = false;
         try
         {
-            ServerPingStatus.Text = "Fetching official Steam SDR relay list and measuring POP latency…";
+            ServerPingStatus.Text = "Loading Steam regions and measuring relay latency…";
             ServerResults.Text = "";
             var results = await ServerRelayService.FetchAndMeasureAsync();
             if (results.Count == 0)
@@ -236,30 +214,44 @@ public partial class MainWindow : Window
                 return;
             }
 
-            if (_relayBaseline.Count == 0)
+            var reachableItems = results.Where(x => x.AverageMs.HasValue).ToArray();
+            var currentAverage = reachableItems.Length == 0 ? (double?)null : reachableItems.Average(x => x.AverageMs!.Value);
+            if (_relayBaselineAverage is null && currentAverage.HasValue)
             {
-                foreach (var item in results.Where(x => x.AverageMs.HasValue))
-                    _relayBaseline[item.PopId] = item.AverageMs!.Value;
+                _relayBaselineAverage = currentAverage.Value;
+                BeforePingValue.Text = $"{currentAverage.Value:0.0} ms";
+                AfterPingValue.Text = "—";
+                PingDeltaValue.Text = "Baseline";
+                foreach (var item in reachableItems) _relayBaseline[item.PopId] = item.AverageMs!.Value;
+            }
+            else if (currentAverage.HasValue)
+            {
+                AfterPingValue.Text = $"{currentAverage.Value:0.0} ms";
+                var delta = currentAverage.Value - _relayBaselineAverage!.Value;
+                PingDeltaValue.Text = $"{delta:+0.0;-0.0;0.0} ms";
+                PingDeltaValue.Foreground = delta <= 0
+                    ? new SolidColorBrush(Color.FromRgb(66, 214, 164))
+                    : new SolidColorBrush(Color.FromRgb(255, 155, 120));
             }
 
             ServerResults.Text = string.Join(Environment.NewLine, results.Select(item =>
             {
+                var flag = FlagForPop(item.PopId);
                 var avg = item.AverageMs.HasValue ? $"{item.AverageMs.Value,6:0.0} ms" : " timeout";
-                var loss = $"{item.PacketLossPercent,5:0}% loss";
+                var loss = $"{item.PacketLossPercent,4:0}% loss";
                 var delta = item.AverageMs.HasValue && _relayBaseline.TryGetValue(item.PopId, out var baseline)
                     ? $"  Δ {item.AverageMs.Value - baseline:+0.0;-0.0;0.0} ms"
                     : "";
-                return $"{item.PopId,-7} {item.Description,-34} {avg}  {loss}{delta}";
+                return $"{flag} {item.PopId,-7} {item.Description,-28} {avg}  {loss}{delta}";
             }));
 
-            var reachable = results.Count(x => x.AverageMs.HasValue);
             var best = results.FirstOrDefault(x => x.AverageMs.HasValue);
-            ServerPingStatus.Text = $"Steam SDR POPs: {results.Count} · responding: {reachable} · " +
-                (best is null ? "No ICMP replies (relays may block ping)." :
-                $"lowest relay estimate: {best.Description} {best.AverageMs:0.0} ms");
-            Log($"Measured {results.Count} Steam SDR POPs; {reachable} returned ICMP replies. Values are relay estimates, not actual match-server ping.");
-            if (_relayBaseline.Count > 0)
-                Log("Comparison uses the first successful measurement as baseline. For VPN comparison, include this app in the VPN split-tunnel list as well as CS2.");
+            ServerPingStatus.Text = $"Steam locations: {results.Count} · responding: {reachableItems.Length} · " +
+                (best is null ? "No ICMP replies; some relays block ping." :
+                $"best estimate: {FlagForPop(best.PopId)} {best.Description} · {best.AverageMs:0.0} ms");
+            Log($"Measured {results.Count} Steam SDR POPs; {reachableItems.Length} replied. These are relay estimates, not live match ping.");
+            if (_relayBaselineAverage.HasValue)
+                Log("Before/after values compare the average of responding Steam relay POPs. Route both this app and CS2 through the tunnel for a meaningful comparison.");
         }
         catch (Exception ex)
         {
@@ -269,6 +261,21 @@ public partial class MainWindow : Window
         finally { ServerPingButton.IsEnabled = true; }
     }
 
+    private static string FlagForPop(string popId)
+    {
+        var country = popId.ToLowerInvariant() switch
+        {
+            "ams" => "🇳🇱", "fra" => "🇩🇪", "lon" => "🇬🇧", "par" => "🇫🇷",
+            "sto" => "🇸🇪", "hel" => "🇫🇮", "waw" => "🇵🇱", "mad" => "🇪🇸",
+            "vie" => "🇦🇹", "mil" => "🇮🇹", "dub" => "🇮🇪", "gru" => "🇧🇷",
+            "jnb" => "🇿🇦", "sin" => "🇸🇬", "tok" => "🇯🇵", "hkg" => "🇭🇰",
+            "syd" => "🇦🇺", "bom" => "🇮🇳", "maa" => "🇮🇳", "icn" => "🇰🇷",
+            "tpe" => "🇹🇼", "dxb" => "🇦🇪", "ist" => "🇹🇷",
+            "iad" or "ord" or "atl" or "dfw" or "lax" or "sea" or "sjc" or "nyc" => "🇺🇸",
+            _ => "🌐"
+        };
+        return country;
+    }
     private void OpenWindscribe_Click(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo("https://windscribe.com/features/windows") { UseShellExecute = true });
 

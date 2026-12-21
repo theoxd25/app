@@ -33,7 +33,7 @@
       <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="11"/>
     </Style>
     <Style x:Key="SmallIcon" TargetType="TextBlock">
-      <Setter Property="FontFamily" Value="Segoe Fluent Icons"/><Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="15"/>
       <Setter Property="Foreground" Value="#9DABFF"/><Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style TargetType="ListBox">
@@ -108,7 +108,7 @@
               <TextBlock Text="Measure Steam relay latency, choose a node and test your real route." Foreground="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"/>
             </StackPanel>
             <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="#17243A" BorderBrush="#2A3B5A" BorderThickness="1" CornerRadius="20" Padding="12,8">
-              <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE823;" FontFamily="Segoe Fluent Icons" Foreground="{StaticResource Green}" FontSize="12" Margin="0,0,7,0"/><TextBlock x:Name="TopStatus" Text="ENGINE READY" FontSize="9" FontWeight="Bold"/></StackPanel>
+              <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Green}" FontSize="12" Margin="0,0,7,0"/><TextBlock x:Name="TopStatus" Text="ENGINE READY" FontSize="9" FontWeight="Bold"/></StackPanel>
             </Border>
           </Grid>
 
@@ -142,7 +142,7 @@
                 <StackPanel><TextBlock Text="SERVER LOCATIONS" Style="{StaticResource SectionTitle}"/><TextBlock Text="Steam Datagram Relay · select any region to inspect it" Style="{StaticResource MutedText}" Margin="0,4,0,0"/></StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                   <TextBox x:Name="ServerSearchBox" Width="155" Height="34" FontSize="10" VerticalContentAlignment="Center" TextChanged="ServerSearchBox_TextChanged" ToolTip="Filter locations"/>
-                  <Button x:Name="ServerPingButton" Content="&#xE72C;  SCAN" FontFamily="Segoe UI" Click="ServerPingButton_Click" Margin="8,0,0,0" Padding="14,9"/>
+                  <Button x:Name="ServerPingButton" Click="ServerPingButton_Click" Margin="8,0,0,0" Padding="14,9"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" Margin="0,0,7,0"/><TextBlock Text="SCAN"/></StackPanel></Button>
                 </StackPanel>
               </Grid>
               <TextBlock x:Name="ServerPingStatus" Text="Scan Steam relay locations to load live region data." Foreground="{StaticResource Muted}" FontSize="10" Margin="0,13,0,9"/>
@@ -180,7 +180,7 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel><TextBlock Text="VPN NODE DISCOVERY" Style="{StaticResource SectionTitle}"/><TextBlock Text="Public community configs · inspect before use" Style="{StaticResource MutedText}" Margin="0,4,0,0"/></StackPanel>
-                <Button x:Name="ProxyButton" Grid.Column="1" Content="&#xE721;  FIND NODES" Click="ProxyScan_Click" HorizontalAlignment="Right" Padding="14,9"/>
+                <Button x:Name="ProxyButton" Grid.Column="1" Click="ProxyScan_Click" HorizontalAlignment="Right" Padding="14,9"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Margin="0,0,7,0"/><TextBlock Text="FIND NODES"/></StackPanel></Button>
               </Grid>
               <TextBlock x:Name="ProxyStatus" Text="Ready · discover nodes from public GitHub feeds." Foreground="{StaticResource Muted}" FontSize="10" Margin="0,13,0,9"/>
               <Grid>

@@ -1,57 +1,136 @@
-<Window x:Class="CS2PingOptimizer.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="CS2 Ping Optimizer" Width="1280" Height="900" MinWidth="1050" MinHeight="760" WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}" Foreground="White" FontFamily="Segoe UI">
-<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="225"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-<Border Grid.Column="0" Background="#0E1628" Padding="20"><DockPanel>
-<StackPanel DockPanel.Dock="Top">
-<StackPanel Orientation="Horizontal" Margin="0,8,0,34"><Border Width="38" Height="38" CornerRadius="11" Background="#5968F2"><TextBlock Text="C" FontSize="23" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><StackPanel Margin="11,0,0,0" VerticalAlignment="Center"><TextBlock Text="CS2 OPTIMIZER" FontWeight="Bold" FontSize="14"/><TextBlock Text="NETWORK LAB" FontSize="9" Foreground="{StaticResource Muted}"/></StackPanel></StackPanel>
-<TextBlock Text="WORKSPACE" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold" Margin="4,0,0,12"/>
-<Border Background="#202B49" CornerRadius="9" Padding="13"><TextBlock Text="◈   Dashboard" FontWeight="SemiBold"/></Border>
-<TextBlock Text="◎   Diagnostics" Margin="13,17" Foreground="#B5C1D7"/><TextBlock Text="⌁   DNS benchmark" Margin="13,12" Foreground="#B5C1D7"/><TextBlock Text="⇄   Proxy discovery" Margin="13,12" Foreground="#B5C1D7"/><TextBlock Text="⚙   Safe settings" Margin="13,12" Foreground="#B5C1D7"/>
-</StackPanel>
-<Border DockPanel.Dock="Bottom" Background="#172238" CornerRadius="10" Padding="12"><StackPanel><TextBlock Text="SAFE MODE" Foreground="{StaticResource Green}" FontSize="10" FontWeight="Bold"/><TextBlock Text="No default route, DNS, firewall or adapter changes." TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,6,0,0"/></StackPanel></Border>
-</DockPanel></Border>
-<ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="30,25,30,28">
-<Grid><StackPanel><TextBlock Text="NETWORK OVERVIEW" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/><TextBlock Text="CS2 connection lab" FontSize="29" FontWeight="Bold" Margin="0,5,0,0"/><TextBlock Text="Measure routes, compare resolvers and inspect network conditions." Foreground="{StaticResource Muted}" Margin="0,4,0,0"/></StackPanel><Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="#172238" CornerRadius="20" Padding="13,8"><StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="{StaticResource Green}" Margin="0,0,8,0"/><TextBlock Text="LOCAL DIAGNOSTICS" FontSize="10" FontWeight="Bold"/></StackPanel></Border></Grid>
-<Grid Margin="0,22,0,18"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Border Background="{StaticResource Panel}" CornerRadius="13" Padding="17" Margin="0,0,10,0"><StackPanel><TextBlock Text="CS2 STATUS" Foreground="{StaticResource Muted}" FontSize="11"/><TextBlock x:Name="GameStatus" Text="Not detected" FontSize="23" FontWeight="Bold" Margin="0,7,0,2"/><TextBlock x:Name="ProcessInfo" Text="Waiting for cs2.exe" Foreground="{StaticResource Muted}" FontSize="11"/></StackPanel></Border>
-<Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="13" Padding="17" Margin="5,0"><StackPanel><TextBlock Text="LATEST LATENCY" Foreground="{StaticResource Muted}" FontSize="11"/><StackPanel Orientation="Horizontal" Margin="0,3,0,0"><TextBlock x:Name="PingValue" Text="—" FontSize="30" FontWeight="Bold"/><TextBlock Text=" ms" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="5,0,0,6"/></StackPanel><TextBlock Text="ICMP to selected target" Foreground="{StaticResource Muted}" FontSize="11"/></StackPanel></Border>
-<Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="13" Padding="17" Margin="10,0,0,0"><StackPanel><TextBlock Text="PROCESS DIAGNOSTICS" Foreground="{StaticResource Muted}" FontSize="11"/><TextBlock x:Name="UdpInfo" Text="—" FontSize="22" FontWeight="Bold" Margin="0,7,0,2"/><TextBlock Text="Local UDP listeners · not game ping" Foreground="{StaticResource Muted}" FontSize="11"/></StackPanel></Border>
-</Grid>
-<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-<Border Background="{StaticResource Panel}" CornerRadius="14" Padding="20" Margin="0,0,9,0"><StackPanel>
-<TextBlock Text="PING TEST &amp; BASELINE" FontSize="16" FontWeight="Bold"/><TextBlock Text="Compare repeated ICMP measurements to a target." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,14"/>
-<TextBlock Text="TARGET HOST / IP" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/><Grid Margin="0,7,0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="TargetBox" Text="1.1.1.1" VerticalContentAlignment="Center" Margin="0,0,8,0"/><Button x:Name="TestButton" Content="Run test" Click="TestButton_Click"/></Grid>
-<StackPanel Orientation="Horizontal" Margin="0,0,0,12"><Button Content="Save baseline" Click="SaveBaseline_Click" Background="#344363"/><TextBlock x:Name="CompareValue" Text="No baseline" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="11"/></StackPanel>
-<TextBlock x:Name="TestStatus" Text="Ready · 10 probes" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,13"/>
-<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="MIN" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="MinValue" Text="—" FontSize="19" FontWeight="SemiBold"/></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="AVERAGE" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="AvgValue" Text="—" FontSize="19" FontWeight="SemiBold"/></StackPanel><StackPanel Grid.Column="2"><TextBlock Text="MAX" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="MaxValue" Text="—" FontSize="19" FontWeight="SemiBold"/></StackPanel></Grid>
-</StackPanel></Border>
-<Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="20" Margin="9,0,0,0"><StackPanel>
-<TextBlock Text="ROUTE DIAGNOSTICS" FontSize="16" FontWeight="Bold"/><TextBlock Text="Inspect network path without changing it." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,14"/>
-<Button x:Name="TraceButton" Content="Run traceroute (12 hops max)" Click="TraceButton_Click" HorizontalAlignment="Stretch" Background="#344363"/>
-<Border Background="{StaticResource Panel2}" CornerRadius="9" Padding="12" Margin="0,12,0,0"><StackPanel><TextBlock Text="What it does" FontWeight="SemiBold"/><TextBlock Text="Shows responding routers and hop latency. Some networks hide hops; timeouts are normal." Foreground="{StaticResource Muted}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel></Border>
-</StackPanel></Border></Grid>
+<Window x:Class="CS2PingOptimizer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CS2 VPN" Width="1180" Height="850" MinWidth="980" MinHeight="720"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}"
+        Foreground="White" FontFamily="Segoe UI">
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="205"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Grid.Column="0" Background="#0D1526" Padding="18">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top">
+          <StackPanel Orientation="Horizontal" Margin="0,10,0,34">
+            <Border Width="42" Height="42" CornerRadius="13" Background="#6575FF">
+              <TextBlock Text="C" FontSize="25" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="CS2 TUNNEL" FontSize="14" FontWeight="Bold"/>
+              <TextBlock Text="PING OPTIMIZER" FontSize="9" Foreground="{StaticResource Muted}"/>
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Text="MENU" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold" Margin="4,0,0,12"/>
+          <Border Background="#202B49" CornerRadius="9" Padding="12"><TextBlock Text="◈   Home" FontWeight="SemiBold"/></Border>
+          <TextBlock Text="◎   Server locations" Margin="12,19" Foreground="#C2CBE0"/>
+          <TextBlock Text="⌁   VPN protocols" Margin="12,9" Foreground="#C2CBE0"/>
+          <TextBlock Text="⚙   Diagnostics" Margin="12,9" Foreground="#C2CBE0"/>
+        </StackPanel>
+        <Border DockPanel.Dock="Bottom" Background="#172238" CornerRadius="10" Padding="11">
+          <StackPanel>
+            <TextBlock Text="PRIVACY FIRST" Foreground="{StaticResource Green}" FontWeight="Bold" FontSize="10"/>
+            <TextBlock Text="No account required. Public nodes are untrusted; connection is disabled until a real tunnel engine is installed." TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
+      </DockPanel>
+    </Border>
 
-<Border Background="{StaticResource Panel}" CornerRadius="14" Padding="20" Margin="0,18,0,0">
-  <StackPanel>
-    <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <StackPanel>
-        <TextBlock Text="CS2 SERVER REGIONS · STEAM SDR" FontSize="16" FontWeight="Bold"/>
-        <TextBlock Text="Live relay POP list from Valve's Steam Datagram Relay configuration." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,0"/>
+    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="27,23,27,28">
+        <Grid>
+          <StackPanel>
+            <TextBlock Text="YOUR GAMING NETWORK" Foreground="{StaticResource Muted}" FontSize="10" FontWeight="Bold"/>
+            <TextBlock Text="VPN connection" FontSize="28" FontWeight="Bold" Margin="0,3,0,0"/>
+            <TextBlock Text="Find a route, compare latency and choose a server." Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"/>
+          </StackPanel>
+          <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="#172238" CornerRadius="20" Padding="12,8">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="7" Height="7" Fill="{StaticResource Green}" Margin="0,0,8,0"/>
+              <TextBlock Text="APP READY" FontSize="10" FontWeight="Bold"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <Border Background="#182441" CornerRadius="18" Padding="22" Margin="0,20,0,0">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="CONNECTION STATUS" Foreground="#AAB7D3" FontSize="10" FontWeight="Bold"/>
+              <TextBlock x:Name="ConnectionStatus" Text="Not connected" FontSize="25" FontWeight="Bold" Margin="0,7,0,4"/>
+              <TextBlock Text="Choose a tested node below. The connection engine is not bundled in this build yet." Foreground="#AAB7D3" FontSize="11" TextWrapping="Wrap" MaxWidth="470"/>
+              <TextBlock x:Name="GameStatus" Text="CS2 not detected" Foreground="{StaticResource Green}" FontSize="11" FontWeight="SemiBold" Margin="0,13,0,0"/>
+              <TextBlock x:Name="ProcessInfo" Text="Waiting for cs2.exe" Foreground="#AAB7D3" FontSize="10" Margin="0,3,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <Button x:Name="ConnectButton" Content="CONNECT" Width="160" Height="58" FontSize="15" IsEnabled="False" Background="#3B4968"/>
+              <TextBlock Text="Tunnel engine pending" Foreground="#AAB7D3" FontSize="10" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Grid Margin="0,15,0,0">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Border Background="{StaticResource Panel}" CornerRadius="12" Padding="15" Margin="0,0,7,0">
+            <StackPanel><TextBlock Text="BEFORE VPN" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="BeforePingValue" Text="—" FontSize="25" FontWeight="Bold" Margin="0,5,0,0"/><TextBlock Text="Average relay ping" Foreground="{StaticResource Muted}" FontSize="10"/></StackPanel>
+          </Border>
+          <Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="12" Padding="15" Margin="4,0">
+            <StackPanel><TextBlock Text="AFTER VPN" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="AfterPingValue" Text="—" FontSize="25" FontWeight="Bold" Margin="0,5,0,0"/><TextBlock Text="Run scan again after routing" Foreground="{StaticResource Muted}" FontSize="10"/></StackPanel>
+          </Border>
+          <Border Grid.Column="2" Background="{StaticResource Panel}" CornerRadius="12" Padding="15" Margin="7,0,0,0">
+            <StackPanel><TextBlock Text="PING CHANGE" Foreground="{StaticResource Muted}" FontSize="10"/><TextBlock x:Name="PingDeltaValue" Text="—" FontSize="25" FontWeight="Bold" Margin="0,5,0,0"/><TextBlock Text="Negative is better" Foreground="{StaticResource Muted}" FontSize="10"/></StackPanel>
+          </Border>
+        </Grid>
+
+        <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="18" Margin="0,16,0,0">
+          <StackPanel>
+            <Grid>
+              <StackPanel>
+                <TextBlock Text="SERVER LOCATIONS" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Text="Official Steam Datagram Relay locations · flags · latency" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0"/>
+              </StackPanel>
+              <Button x:Name="ServerPingButton" Grid.Column="1" Content="Scan locations" Click="ServerPingButton_Click" VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock x:Name="ServerPingStatus" Text="Scan once to save your baseline. Scan again after a tunnel is active." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,8"/>
+            <TextBox x:Name="ServerResults" IsReadOnly="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="205" Background="#0D1527" BorderThickness="0" Foreground="#C6D2E8" FontFamily="Segoe UI" FontSize="11" Padding="11"/>
+            <TextBlock Text="Relay ICMP estimates are not guaranteed in-match ping. A VPN comparison is valid only if both this app and CS2 use the tunnel." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Border>
+
+        <Border Background="{StaticResource Panel}" CornerRadius="14" Padding="18" Margin="0,15,0,0">
+          <StackPanel>
+            <Grid>
+              <StackPanel>
+                <TextBlock Text="PUBLIC VPN CONFIGS" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Text="Discover protocols from public GitHub repositories" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0"/>
+              </StackPanel>
+              <Button x:Name="ProxyButton" Grid.Column="1" Content="Find &amp; test configs" Click="ProxyScan_Click" VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock x:Name="ProxyStatus" Text="Ready · no connection will be made automatically" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,8"/>
+            <TextBox x:Name="ProxyResults" IsReadOnly="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="155" Background="#0D1527" BorderThickness="0" Foreground="#C6D2E8" FontFamily="Consolas" FontSize="10" Padding="10"/>
+            <TextBlock Text="Detected formats: WireGuard, VLESS, VMess, Trojan, Shadowsocks, Hysteria2 and TUIC. TCP reachability is only a basic endpoint check; it does not validate credentials, UDP forwarding or gaming performance. Never trust unknown free nodes with sensitive traffic." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Border>
+
+        <Expander Header="Advanced network diagnostics" Foreground="White" Background="{StaticResource Panel}" Padding="12" Margin="0,15,0,0">
+          <StackPanel Margin="0,12,0,0">
+            <TextBlock Text="Ping target" Foreground="{StaticResource Muted}" FontSize="10"/>
+            <Grid Margin="0,5,0,9"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="TargetBox" Text="1.1.1.1" VerticalContentAlignment="Center" Margin="0,0,7,0"/><Button x:Name="TestButton" Content="Ping test" Click="TestButton_Click" Grid.Column="1"/><Button Content="Save baseline" Click="SaveBaseline_Click" Grid.Column="2" Background="#344363" Margin="7,0,0,0"/></Grid>
+            <TextBlock x:Name="TestStatus" Text="Ready · 10 ICMP probes" Foreground="{StaticResource Muted}" FontSize="10"/>
+            <TextBlock x:Name="PingValue" Text="—" FontSize="1" Visibility="Collapsed"/>
+            <TextBlock x:Name="MinValue" Text="Min —" Foreground="{StaticResource Muted}" Margin="0,5,0,0"/>
+            <TextBlock x:Name="AvgValue" Text="Average —" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="MaxValue" Text="Max —" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="CompareValue" Text="No baseline" Foreground="{StaticResource Muted}"/>
+            <Button x:Name="TraceButton" Content="Run traceroute (12 hops)" Click="TraceButton_Click" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#344363"/>
+            <Button x:Name="DnsButton" Content="Compare DNS lookup speed" Click="DnsTest_Click" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#344363"/>
+            <TextBlock x:Name="DnsStatus" Text="No DNS test yet" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,6,0,0"/>
+            <TextBlock x:Name="UdpInfo" Text="UDP diagnostics —" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Expander>
+
+        <Border Background="#172238" CornerRadius="12" Padding="14" Margin="0,14,0,0">
+          <StackPanel><TextBlock Text="ACTIVITY" Foreground="#F2C879" FontWeight="Bold" FontSize="11"/><TextBox x:Name="ActivityBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="90" Background="#111B2D" BorderThickness="0" Foreground="#B6C3D8" FontSize="10" Margin="0,8,0,0"/></StackPanel>
+        </Border>
+        <TextBlock Text="CS2 VPN • Windows portable • Community configs are untrusted" Foreground="#586781" FontSize="9" HorizontalAlignment="Center" Margin="0,16,0,0"/>
       </StackPanel>
-      <Button x:Name="ServerPingButton" Grid.Column="1" Content="Load &amp; ping all regions" Click="ServerPingButton_Click" VerticalAlignment="Center"/>
-    </Grid>
-    <TextBlock x:Name="ServerPingStatus" Text="Not measured yet · first scan becomes the baseline" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,12,0,8"/>
-    <TextBox x:Name="ServerResults" IsReadOnly="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="230" Background="#0D1527" BorderThickness="0" Foreground="#B6C3D8" FontFamily="Consolas" FontSize="10" Padding="10"/>
-    <TextBlock Text="Important: these are ICMP measurements to Valve relay POP IPs, not guaranteed in-match server ping. Some relays block ICMP. For a before/after VPN comparison, include both CS2 and this app in the VPN's split-tunnel rules, then run the scan again." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="10" Margin="0,10,0,0"/>
-  </StackPanel>
-</Border>
-
-<Grid Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Border Background="{StaticResource Panel}" CornerRadius="14" Padding="19" Margin="0,0,9,0"><StackPanel><TextBlock Text="DNS BENCHMARK" FontSize="15" FontWeight="Bold"/><TextBlock Text="Cloudflare DoH vs Google DoH" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,10"/><Button x:Name="DnsButton" Content="Compare DNS lookup speed" Click="DnsTest_Click" HorizontalAlignment="Stretch"/><TextBlock x:Name="DnsStatus" Text="No DNS test yet" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0"/></StackPanel></Border>
-<Border Grid.Column="1" Background="{StaticResource Panel}" CornerRadius="14" Padding="19" Margin="9,0,0,0"><StackPanel><TextBlock Text="PUBLIC PROXY DISCOVERY" FontSize="15" FontWeight="Bold"/><TextBlock Text="Fetch public SOCKS5 listings (untrusted)" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,10"/><Button x:Name="ProxyButton" Content="Fetch &amp; test proxy protocols" Click="ProxyScan_Click" HorizontalAlignment="Stretch" Background="#344363"/><TextBlock x:Name="ProxyStatus" Text="Discovery only · no automatic routing" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0"/><TextBox x:Name="ProxyResults" IsReadOnly="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" Height="112" Background="#0D1527" BorderThickness="0" Foreground="#B6C3D8" FontSize="9" Margin="0,8,0,0"/></StackPanel></Border>
-</Grid>
-<Border Background="{StaticResource Panel}" CornerRadius="14" Padding="18" Margin="0,18,0,0"><StackPanel><TextBlock Text="VPN / SPLIT TUNNELING GUIDES" FontSize="15" FontWeight="Bold"/><TextBlock Text="External providers must be configured by you. Use app-level split tunneling only if the provider explicitly supports CS2 process isolation." Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,12"/><StackPanel Orientation="Horizontal"><Button Content="Windscribe Windows guide" Click="OpenWindscribe_Click"/><Button Content="Cloudflare WARP modes" Click="OpenWarp_Click" Background="#344363" Margin="10,0,0,0"/></StackPanel></StackPanel></Border>
-<Border Background="#172238" CornerRadius="12" Padding="16" Margin="0,18,0,0"><StackPanel><TextBlock Text="ACTIVITY LOG" Foreground="#F2C879" FontWeight="Bold" FontSize="11"/><TextBox x:Name="ActivityBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="115" Background="#111B2D" BorderThickness="0" Foreground="#B6C3D8" FontSize="10" Margin="0,8,0,0"/></StackPanel></Border>
-<Border Background="#172238" CornerRadius="12" Padding="15" Margin="0,14,0,0"><StackPanel><TextBlock Text="IMPORTANT LIMITATIONS" Foreground="#F2C879" FontWeight="Bold" FontSize="11"/><TextBlock Text="ICMP is not the in-game CS2 ping. DNS benchmarking measures name lookup only and does not change system DNS. Public proxies are untrusted, may not support UDP ASSOCIATE, and are not used for game traffic. True per-process UDP tunneling needs a vetted tunnel driver and relay; this build does not silently reroute traffic or promise ping reduction." Foreground="#B6C3D8" TextWrapping="Wrap" FontSize="11" Margin="0,6,0,0"/></StackPanel></Border>
-<TextBlock Text="CS2 PING OPTIMIZER  •  NETWORK LAB" Foreground="#586781" FontSize="9" HorizontalAlignment="Center" Margin="0,18,0,0"/>
-</StackPanel></ScrollViewer></Grid></Window>
+    </ScrollViewer>
+  </Grid>
+</Window>

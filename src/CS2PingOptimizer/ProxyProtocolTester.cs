@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -16,7 +17,7 @@ public static class ProxyProtocolTester
         using var client = new TcpClient(AddressFamily.InterNetwork);
         try
         {
-            await client.ConnectAsync(ip, port, cancellationToken).WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
+            await client.ConnectAsync(ip, port, cancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
             using var stream = client.GetStream();
             stream.ReadTimeout = 1800;
             stream.WriteTimeout = 1800;
@@ -35,7 +36,7 @@ public static class ProxyProtocolTester
         {
             client.Close();
             using var httpClient = new TcpClient(AddressFamily.InterNetwork);
-            await httpClient.ConnectAsync(ip, port, cancellationToken).WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
+            await httpClient.ConnectAsync(ip, port, cancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
             using var stream = httpClient.GetStream();
             var request = Encoding.ASCII.GetBytes("CONNECT 1.1.1.1:443 HTTP/1.1\r\nHost: 1.1.1.1:443\r\nProxy-Connection: Keep-Alive\r\n\r\n");
             await stream.WriteAsync(request, cancellationToken);

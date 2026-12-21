@@ -73,7 +73,7 @@ public sealed class CountryFlag : FrameworkElement
                 Rect(0,0,.25,1,red); Rect(.25,0,.75,1,green); Rect(.25,1d/3,.75,1d/3,white); Rect(.25,2d/3,.75,1d/3,Brushes.Black); break;
             case "ZA":
                 Rect(0,0,1,1,red); Rect(0,.5,1,.5,blue); Rect(0,.39,1,.22,gold);
-                dc.DrawGeometry(green,null,Geometry.Parse("M 0,0.1 L 0.55,0.5 L 0,0.9 L 0.16,0.9 L 0.73,0.5 L 0.16,0.1 Z")); break;
+                dc.PushTransform(new ScaleTransform(w, h)); dc.DrawGeometry(green,null,Geometry.Parse("M 0,0.1 L 0.55,0.5 L 0,0.9 L 0.16,0.9 L 0.73,0.5 L 0.16,0.1 Z")); dc.Pop(); break;
             case "AU": case "NZ": case "HK": case "TW": case "DK": case "NO":
                 Rect(0,0,1,1, CountryCode=="HK" ? red : CountryCode=="TW" ? red : blue);
                 if (CountryCode=="HK") { for(int i=0;i<5;i++) dc.DrawEllipse(white,null,new Point(w*(.5+Math.Cos(i*1.256)*.12),h*(.5+Math.Sin(i*1.256)*.12)),w*.07,h*.09); }

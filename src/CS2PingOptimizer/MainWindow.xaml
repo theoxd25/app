@@ -213,7 +213,7 @@
     </Grid>
   </Grid>
   <Window.Triggers>
-    <EventTrigger RoutedEvent="Window.Loaded"><BeginStoryboard><Storyboard>
+    <EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard>
       <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.65" To="1" Duration="0:0:0.32"/>
     </Storyboard></BeginStoryboard></EventTrigger>
   </Window.Triggers>

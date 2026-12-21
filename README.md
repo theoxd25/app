@@ -33,7 +33,7 @@ The engine version and archive hash are pinned in source. The engine binary is d
 
 ## Interpreting ping
 
-The region scanner pings Valve Steam Datagram Relay POP addresses. These measurements are relay-path estimates, **not actual in-match CS2 server ping**. Some POPs block ICMP. Before/after comparison is meaningful only when the measurement app and CS2 are both routed through the same tunnel.
+The region scanner pings Valve Steam Datagram Relay POP addresses. These measurements are relay-path estimates, **not actual in-match CS2 server ping**. Some POPs block ICMP. Before/after comparison is meaningful only when the measurement app and CS2 are both routed through the same tunnel. However, ICMP is not carried by every proxy protocol, so Steam relay ping scans can time out even while HTTPS traffic is tunneled; validate UDP and latency in a real CS2 match.
 
 ## Public discovery sources
 

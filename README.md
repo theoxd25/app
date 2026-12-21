@@ -36,9 +36,9 @@ The primary **AUTO CONNECT** action now performs the setup workflow:
 3. Filters supported share links and measures TCP connection-establishment time for reachable endpoints. This is a preliminary ranking signal, not a game-ping measurement.
 4. Tries candidates in latency order. Each candidate must pass sing-box configuration validation, tunnel startup and a tunneled HTTPS egress check before it is considered connected. Failed candidates are skipped automatically.
 5. If `cs2.exe` is not running, asks Steam to launch Counter-Strike 2 (AppID 730), then waits for the game process.
-6. Runs a best-effort Steam relay ICMP scan and displays the results.
+6. Measures Steam relay ICMP latency before and after the tunnel (best effort) and displays the average change.
 
-The app is manifested to request administrator privileges because Windows TUN routing requires them. The connect button is available immediately; users no longer need to scan nodes manually first.
+The app is manifested to request administrator privileges because Windows TUN routing requires them. The connect button is available immediately; users no longer need to scan nodes manually first. The before/after comparison uses Steam relay ICMP averages; it is not a substitute for the live CS2 match ping.
 
 ## Real tunnel engine
 

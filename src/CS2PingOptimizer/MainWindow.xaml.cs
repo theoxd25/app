@@ -4,7 +4,6 @@ using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 
@@ -276,9 +275,4 @@ public partial class MainWindow : Window
         };
         return country;
     }
-    private void OpenWindscribe_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo("https://windscribe.com/features/windows") { UseShellExecute = true });
-
-    private void OpenWarp_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo("https://developers.cloudflare.com/warp-client/warp-modes/") { UseShellExecute = true });
 }

@@ -23,6 +23,22 @@ public partial class MainWindow : Window
         public override string ToString() => $"{Candidate.Protocol} · {Candidate.Label} · {Candidate.Host}:{Candidate.Port}";
     }
 
+    private sealed class RelayDisplayItem
+    {
+        public required RelayPingResult Source { get; init; }
+        public string PopId => Source.PopId.ToUpperInvariant();
+        public string Description => Source.Description;
+        public string CountryCode { get; init; } = "UN";
+        public string PingText => Source.AverageMs.HasValue ? $"{Source.AverageMs.Value:0.0} ms" : "TIMEOUT";
+        public string LossText => $"{Source.PacketLossPercent:0}% loss";
+        public Brush PingBrush => !Source.AverageMs.HasValue ? Brushes.Gray :
+            Source.AverageMs.Value < 60 ? new SolidColorBrush(Color.FromRgb(75, 218, 168)) :
+            Source.AverageMs.Value < 110 ? new SolidColorBrush(Color.FromRgb(241, 190, 93)) :
+            new SolidColorBrush(Color.FromRgb(245, 126, 126));
+    }
+
+    private List<RelayDisplayItem> _relayItems = new();
+
     public MainWindow()
     {
         InitializeComponent();
@@ -265,26 +281,20 @@ public partial class MainWindow : Window
     private async void ServerPingButton_Click(object sender, RoutedEventArgs e)
     {
         ServerPingButton.IsEnabled = false;
+        ServerPingStatus.Text = "Loading Steam relay locations and measuring latency…";
         try
         {
-            ServerPingStatus.Text = "Loading Steam regions and measuring relay latency…";
-            ServerResults.Text = "";
             var results = await ServerRelayService.FetchAndMeasureAsync();
-            if (results.Count == 0)
-            {
-                ServerPingStatus.Text = "Steam returned no IPv4 relay endpoints.";
-                return;
-            }
-
-            var reachableItems = results.Where(x => x.AverageMs.HasValue).ToArray();
-            var currentAverage = reachableItems.Length == 0 ? (double?)null : reachableItems.Average(x => x.AverageMs!.Value);
+            if (results.Count == 0) { ServerPingStatus.Text = "Steam returned no relay endpoints."; return; }
+            var responding = results.Where(x => x.AverageMs.HasValue).ToArray();
+            var currentAverage = responding.Length == 0 ? (double?)null : responding.Average(x => x.AverageMs!.Value);
             if (_relayBaselineAverage is null && currentAverage.HasValue)
             {
                 _relayBaselineAverage = currentAverage.Value;
                 BeforePingValue.Text = $"{currentAverage.Value:0.0} ms";
                 AfterPingValue.Text = "—";
                 PingDeltaValue.Text = "Baseline";
-                foreach (var item in reachableItems) _relayBaseline[item.PopId] = item.AverageMs!.Value;
+                foreach (var item in responding) _relayBaseline[item.PopId] = item.AverageMs!.Value;
             }
             else if (currentAverage.HasValue)
             {
@@ -296,46 +306,72 @@ public partial class MainWindow : Window
                     : new SolidColorBrush(Color.FromRgb(255, 155, 120));
             }
 
-            ServerResults.Text = string.Join(Environment.NewLine, results.Select(item =>
-            {
-                var flag = FlagForPop(item.PopId);
-                var avg = item.AverageMs.HasValue ? $"{item.AverageMs.Value,6:0.0} ms" : " timeout";
-                var loss = $"{item.PacketLossPercent,4:0}% loss";
-                var delta = item.AverageMs.HasValue && _relayBaseline.TryGetValue(item.PopId, out var baseline)
-                    ? $"  Δ {item.AverageMs.Value - baseline:+0.0;-0.0;0.0} ms"
-                    : "";
-                return $"{flag} {item.PopId,-7} {item.Description,-28} {avg}  {loss}{delta}";
-            }));
-
-            var best = results.FirstOrDefault(x => x.AverageMs.HasValue);
-            ServerPingStatus.Text = $"Steam locations: {results.Count} · responding: {reachableItems.Length} · " +
-                (best is null ? "No ICMP replies; some relays block ping." :
-                $"best estimate: {FlagForPop(best.PopId)} {best.Description} · {best.AverageMs:0.0} ms");
-            Log($"Measured {results.Count} Steam SDR POPs; {reachableItems.Length} replied. These are relay estimates, not live match ping.");
-            if (_relayBaselineAverage.HasValue)
-                Log("Before/after values compare the average of responding Steam relay POPs. Route both this app and CS2 through the tunnel for a meaningful comparison.");
+            _relayItems = results.Select(item => new RelayDisplayItem { Source = item, CountryCode = CountryCodeForPop(item.PopId) }).ToList();
+            ApplyServerFilter();
+            if (ServerList.Items.Count > 0) ServerList.SelectedIndex = 0;
+            ServerPingStatus.Text = $"Steam POPs: {results.Count}  ·  responding: {responding.Length}  ·  " +
+                (currentAverage.HasValue ? $"average {currentAverage.Value:0.0} ms" : "No ICMP responses — relays may block ping.");
+            Log($"Loaded {results.Count} Steam relay locations; {responding.Length} returned ICMP replies. Estimates only, not match ping.");
         }
         catch (Exception ex)
         {
-            ServerPingStatus.Text = $"Could not load Steam SDR data: {ex.Message}";
-            Log($"Steam SDR measurement failed: {ex.GetType().Name}: {ex.Message}");
+            ServerPingStatus.Text = $"Could not load Steam relay data: {ex.Message}";
+            Log($"Steam SDR scan failed: {ex.GetType().Name}: {ex.Message}");
         }
         finally { ServerPingButton.IsEnabled = true; }
     }
 
-    private static string FlagForPop(string popId)
+    private void ApplyServerFilter()
     {
-        var country = popId.ToLowerInvariant() switch
-        {
-            "ams" => "🇳🇱", "fra" => "🇩🇪", "lon" => "🇬🇧", "par" => "🇫🇷",
-            "sto" => "🇸🇪", "hel" => "🇫🇮", "waw" => "🇵🇱", "mad" => "🇪🇸",
-            "vie" => "🇦🇹", "mil" => "🇮🇹", "dub" => "🇮🇪", "gru" => "🇧🇷",
-            "jnb" => "🇿🇦", "sin" => "🇸🇬", "tok" => "🇯🇵", "hkg" => "🇭🇰",
-            "syd" => "🇦🇺", "bom" => "🇮🇳", "maa" => "🇮🇳", "icn" => "🇰🇷",
-            "tpe" => "🇹🇼", "dxb" => "🇦🇪", "ist" => "🇹🇷",
-            "iad" or "ord" or "atl" or "dfw" or "lax" or "sea" or "sjc" or "nyc" => "🇺🇸",
-            _ => "🌐"
-        };
-        return country;
+        if (ServerList is null) return;
+        var query = ServerSearchBox?.Text?.Trim() ?? "";
+        var filtered = string.IsNullOrWhiteSpace(query) ? _relayItems :
+            _relayItems.Where(x => x.Description.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                                   x.PopId.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                                   x.CountryCode.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        ServerList.ItemsSource = filtered;
     }
+
+    private void ServerSearchBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => ApplyServerFilter();
+
+    private void ServerList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (ServerList.SelectedItem is not RelayDisplayItem item) return;
+        SelectedFlag.CountryCode = item.CountryCode;
+        SelectedRegionName.Text = item.Description;
+        SelectedRegionPing.Text = item.Source.AverageMs.HasValue ? $"{item.Source.AverageMs.Value:0.0} ms" : "No reply";
+        SelectedRegionMeta.Text = $"Steam POP {item.PopId}  ·  {item.Source.Replies}/{item.Source.Sent} probes replied  ·  {item.CountryCode}";
+    }
+
+    private void SelectBestRegion_Click(object sender, RoutedEventArgs e)
+    {
+        var best = _relayItems.FirstOrDefault(x => x.Source.AverageMs.HasValue);
+        if (best is null) { Log("No responding relay is available to select."); return; }
+        var visibleIndex = ServerList.Items.IndexOf(best);
+        if (visibleIndex >= 0) ServerList.SelectedIndex = visibleIndex;
+        Log($"Best measured relay estimate: {best.Description} ({best.PingText}). This does not force Steam matchmaking to use it.");
+    }
+
+    private static string CountryCodeForPop(string popId) => popId.ToLowerInvariant() switch
+    {
+        "ams" => "NL", "fra" => "DE", "lon" => "GB", "par" => "FR",
+        "sto" => "SE", "hel" => "FI", "waw" => "PL", "mad" => "ES",
+        "vie" => "AT", "mil" => "IT", "dub" => "IE", "gru" => "BR",
+        "jnb" => "ZA", "sin" => "SG", "tok" => "JP", "hkg" => "HK",
+        "syd" => "AU", "bom" or "maa" => "IN", "icn" => "KR",
+        "tpe" => "TW", "dxb" => "AE", "ist" => "TR",
+        "iad" or "ord" or "atl" or "dfw" or "lax" or "sea" or "sjc" or "nyc" => "US",
+        _ => "UN"
+    };
+
+    private void NavHome_Click(object sender, RoutedEventArgs e) => MainScroll.ScrollToTop();
+    private void NavServers_Click(object sender, RoutedEventArgs e) => ServerSection.BringIntoView();
+    private void NavNodes_Click(object sender, RoutedEventArgs e) => NodesSection.BringIntoView();
+    private void NavDiagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        DiagnosticsSection.IsExpanded = true;
+        DiagnosticsSection.BringIntoView();
+    }
+    private void NavActivity_Click(object sender, RoutedEventArgs e) => ActivitySection.BringIntoView();
+
 }
